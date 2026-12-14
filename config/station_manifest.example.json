@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "purpose": "REAL",
+  "station": {
+    "file": "TODO",
+    "simulation_only": true
+  },
+  "axes": {
+    "J1": {
+      "label": "中央底座旋转",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": "TODO_CONFIRM",
+      "max_value": "TODO_CONFIRM",
+      "home_value": "TODO_CONFIRM",
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": "TODO_CONFIRM",
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "TODO_CONFIRM_FRAME",
+            "motion_type": "rotation",
+            "axis_local": "TODO_CONFIRM",
+            "direction": "TODO_CONFIRM",
+            "scale": "TODO_CONFIRM",
+            "reference_pose": "TODO_CONFIRM_FIXED_PARENT_POSE"
+          }
+        ]
+      }
+    },
+    "J2": {
+      "label": "中央电动推杆升降",
+      "motion_type": "prismatic",
+      "unit": "mm",
+      "min_value": "TODO_CONFIRM",
+      "max_value": "TODO_CONFIRM",
+      "home_value": "TODO_CONFIRM",
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": "TODO_CONFIRM",
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "TODO_CONFIRM_FRAME",
+            "motion_type": "translation",
+            "axis_local": "TODO_CONFIRM",
+            "direction": "TODO_CONFIRM",
+            "scale": "TODO_CONFIRM",
+            "reference_pose": "TODO_CONFIRM_FIXED_PARENT_POSE"
+          }
+        ]
+      }
+    },
+    "J3": {
+      "label": "左侧旋转",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": "TODO_CONFIRM",
+      "max_value": "TODO_CONFIRM",
+      "home_value": "TODO_CONFIRM",
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": "TODO_CONFIRM",
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "TODO_CONFIRM_FRAME",
+            "motion_type": "rotation",
+            "axis_local": "TODO_CONFIRM",
+            "direction": "TODO_CONFIRM",
+            "scale": "TODO_CONFIRM",
+            "reference_pose": "TODO_CONFIRM_FIXED_PARENT_POSE"
+          }
+        ]
+      }
+    },
+    "J4": {
+      "label": "右侧旋转",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": "TODO_CONFIRM",
+      "max_value": "TODO_CONFIRM",
+      "home_value": "TODO_CONFIRM",
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": "TODO_CONFIRM",
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "TODO_CONFIRM_FRAME",
+            "motion_type": "rotation",
+            "axis_local": "TODO_CONFIRM",
+            "direction": "TODO_CONFIRM",
+            "scale": "TODO_CONFIRM",
+            "reference_pose": "TODO_CONFIRM_FIXED_PARENT_POSE"
+          }
+        ]
+      }
+    },
+    "J5": {
+      "label": "左侧夹爪",
+      "motion_type": "gripper",
+      "unit": "TODO_CONFIRM_mm_OR_percent",
+      "min_value": "TODO_CONFIRM",
+      "max_value": "TODO_CONFIRM",
+      "home_value": "TODO_CONFIRM",
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": "TODO_CONFIRM",
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "TODO_CONFIRM_FRAME",
+            "motion_type": "translation",
+            "axis_local": "TODO_CONFIRM",
+            "direction": "TODO_CONFIRM",
+            "scale": "TODO_CONFIRM",
+            "reference_pose": "TODO_CONFIRM_FIXED_PARENT_POSE"
+          }
+        ]
+      }
+    },
+    "J6": {
+      "label": "右侧夹爪",
+      "motion_type": "gripper",
+      "unit": "TODO_CONFIRM_mm_OR_percent",
+      "min_value": "TODO_CONFIRM",
+      "max_value": "TODO_CONFIRM",
+      "home_value": "TODO_CONFIRM",
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": "TODO_CONFIRM",
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "TODO_CONFIRM_FRAME",
+            "motion_type": "translation",
+            "axis_local": "TODO_CONFIRM",
+            "direction": "TODO_CONFIRM",
+            "scale": "TODO_CONFIRM",
+            "reference_pose": "TODO_CONFIRM_FIXED_PARENT_POSE"
+          }
+        ]
+      }
+    }
+  },
+  "tcp_frames": {
+    "left": null,
+    "right": null
+  }
+}

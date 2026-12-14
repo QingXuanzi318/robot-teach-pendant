@@ -1,0 +1,946 @@
+{
+  "type": "object",
+  "required": [
+    "schema_version",
+    "purpose",
+    "station",
+    "axes",
+    "tcp_frames"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "purpose": {
+      "enum": [
+        "REAL",
+        "DEMO_ONLY"
+      ]
+    },
+    "station": {
+      "type": "object",
+      "required": [
+        "file",
+        "simulation_only"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "simulation_only": {
+          "type": "boolean",
+          "const": true
+        }
+      }
+    },
+    "axes": {
+      "type": "object",
+      "required": [
+        "J1",
+        "J2",
+        "J3",
+        "J4",
+        "J5",
+        "J6"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "J1": {
+          "type": "object",
+          "required": [
+            "label",
+            "motion_type",
+            "unit",
+            "min_value",
+            "max_value",
+            "home_value",
+            "control"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/name"
+            },
+            "motion_type": {
+              "const": "revolute"
+            },
+            "unit": {
+              "enum": [
+                "deg"
+              ]
+            },
+            "min_value": {
+              "$ref": "#/$defs/number"
+            },
+            "max_value": {
+              "$ref": "#/$defs/number"
+            },
+            "home_value": {
+              "$ref": "#/$defs/number"
+            },
+            "control": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/frameControl"
+                },
+                {
+                  "$ref": "#/$defs/jointControl"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "mode": {
+                        "const": "frame_pose"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "motion_type": {
+                              "const": "rotation"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "J2": {
+          "type": "object",
+          "required": [
+            "label",
+            "motion_type",
+            "unit",
+            "min_value",
+            "max_value",
+            "home_value",
+            "control"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/name"
+            },
+            "motion_type": {
+              "const": "prismatic"
+            },
+            "unit": {
+              "enum": [
+                "mm"
+              ]
+            },
+            "min_value": {
+              "$ref": "#/$defs/number"
+            },
+            "max_value": {
+              "$ref": "#/$defs/number"
+            },
+            "home_value": {
+              "$ref": "#/$defs/number"
+            },
+            "control": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/frameControl"
+                },
+                {
+                  "$ref": "#/$defs/jointControl"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "mode": {
+                        "const": "frame_pose"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "motion_type": {
+                              "const": "translation"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "J3": {
+          "type": "object",
+          "required": [
+            "label",
+            "motion_type",
+            "unit",
+            "min_value",
+            "max_value",
+            "home_value",
+            "control"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/name"
+            },
+            "motion_type": {
+              "const": "revolute"
+            },
+            "unit": {
+              "enum": [
+                "deg"
+              ]
+            },
+            "min_value": {
+              "$ref": "#/$defs/number"
+            },
+            "max_value": {
+              "$ref": "#/$defs/number"
+            },
+            "home_value": {
+              "$ref": "#/$defs/number"
+            },
+            "control": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/frameControl"
+                },
+                {
+                  "$ref": "#/$defs/jointControl"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "mode": {
+                        "const": "frame_pose"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "motion_type": {
+                              "const": "rotation"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "J4": {
+          "type": "object",
+          "required": [
+            "label",
+            "motion_type",
+            "unit",
+            "min_value",
+            "max_value",
+            "home_value",
+            "control"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/name"
+            },
+            "motion_type": {
+              "const": "revolute"
+            },
+            "unit": {
+              "enum": [
+                "deg"
+              ]
+            },
+            "min_value": {
+              "$ref": "#/$defs/number"
+            },
+            "max_value": {
+              "$ref": "#/$defs/number"
+            },
+            "home_value": {
+              "$ref": "#/$defs/number"
+            },
+            "control": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/frameControl"
+                },
+                {
+                  "$ref": "#/$defs/jointControl"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "mode": {
+                        "const": "frame_pose"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "motion_type": {
+                              "const": "rotation"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "J5": {
+          "type": "object",
+          "required": [
+            "label",
+            "motion_type",
+            "unit",
+            "min_value",
+            "max_value",
+            "home_value",
+            "control"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/name"
+            },
+            "motion_type": {
+              "const": "gripper"
+            },
+            "unit": {
+              "enum": [
+                "mm",
+                "percent"
+              ]
+            },
+            "min_value": {
+              "$ref": "#/$defs/number"
+            },
+            "max_value": {
+              "$ref": "#/$defs/number"
+            },
+            "home_value": {
+              "$ref": "#/$defs/number"
+            },
+            "control": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/frameControl"
+                },
+                {
+                  "$ref": "#/$defs/jointControl"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "mode": {
+                        "const": "frame_pose"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "motion_type": {
+                              "const": "translation"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "unit": {
+                    "const": "percent"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "min_value": {
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "max_value": {
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "home_value": {
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "J6": {
+          "type": "object",
+          "required": [
+            "label",
+            "motion_type",
+            "unit",
+            "min_value",
+            "max_value",
+            "home_value",
+            "control"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/name"
+            },
+            "motion_type": {
+              "const": "gripper"
+            },
+            "unit": {
+              "enum": [
+                "mm",
+                "percent"
+              ]
+            },
+            "min_value": {
+              "$ref": "#/$defs/number"
+            },
+            "max_value": {
+              "$ref": "#/$defs/number"
+            },
+            "home_value": {
+              "$ref": "#/$defs/number"
+            },
+            "control": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/frameControl"
+                },
+                {
+                  "$ref": "#/$defs/jointControl"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "mode": {
+                        "const": "frame_pose"
+                      }
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "control": {
+                    "properties": {
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "motion_type": {
+                              "const": "translation"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "unit": {
+                    "const": "percent"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "min_value": {
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "max_value": {
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "home_value": {
+                    "minimum": 0,
+                    "maximum": 100
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "tcp_frames": {
+      "type": "object",
+      "required": [
+        "left",
+        "right"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "right": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/name"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Robot Teach Pendant Manifest V1.0",
+  "description": "Runnable REAL or DEMO_ONLY configurations. Templates intentionally fail. Python additionally checks range ordering, home containment, unique physical destinations, finite IEEE values, duplicate keys and strict integer representation.",
+  "$defs": {
+    "number": {
+      "type": "number",
+      "minimum": -1.7976931348623157e+308,
+      "maximum": 1.7976931348623157e+308
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^(?![\\s\\S]*(?:[Tt][Oo][Dd][Oo]|[Tt][Bb][Dd]|待填写|待确认))[\\s\\S]*\\S[\\s\\S]*$"
+    },
+    "realName": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/name"
+        },
+        {
+          "not": {
+            "pattern": "[Dd][Ee][Mm][Oo]_[Oo][Nn][Ll][Yy]"
+          }
+        }
+      ]
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "item_name",
+        "direction",
+        "scale",
+        "motion_type",
+        "axis_local",
+        "reference_pose"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "item_name": {
+          "$ref": "#/$defs/name"
+        },
+        "direction": {
+          "type": "number",
+          "enum": [
+            -1,
+            1
+          ]
+        },
+        "scale": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "exclusiveMinimum": 0
+            }
+          ]
+        },
+        "motion_type": {
+          "enum": [
+            "rotation",
+            "translation"
+          ]
+        },
+        "axis_local": {
+          "enum": [
+            "x",
+            "y",
+            "z"
+          ]
+        },
+        "reference_pose": {
+          "type": "array",
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/number"
+          }
+        }
+      }
+    },
+    "frameControl": {
+      "type": "object",
+      "required": [
+        "mode",
+        "reference_value",
+        "reference_pose_rule",
+        "targets"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "frame_pose"
+        },
+        "reference_value": {
+          "$ref": "#/$defs/number"
+        },
+        "reference_pose_rule": {
+          "const": "explicit"
+        },
+        "targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/target"
+          }
+        }
+      }
+    },
+    "jointControl": {
+      "type": "object",
+      "required": [
+        "mode",
+        "reference_value",
+        "item_name",
+        "direction",
+        "scale",
+        "joint_index"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "const": "mechanism_joint"
+        },
+        "reference_value": {
+          "$ref": "#/$defs/number"
+        },
+        "item_name": {
+          "$ref": "#/$defs/name"
+        },
+        "direction": {
+          "type": "number",
+          "enum": [
+            -1,
+            1
+          ]
+        },
+        "scale": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/number"
+            },
+            {
+              "exclusiveMinimum": 0
+            }
+          ]
+        },
+        "joint_index": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "purpose": {
+            "const": "REAL"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "station": {
+            "properties": {
+              "file": {
+                "$ref": "#/$defs/realName"
+              }
+            }
+          },
+          "axes": {
+            "properties": {
+              "J1": {
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/realName"
+                  },
+                  "control": {
+                    "properties": {
+                      "item_name": {
+                        "$ref": "#/$defs/realName"
+                      },
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "item_name": {
+                              "$ref": "#/$defs/realName"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "J2": {
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/realName"
+                  },
+                  "control": {
+                    "properties": {
+                      "item_name": {
+                        "$ref": "#/$defs/realName"
+                      },
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "item_name": {
+                              "$ref": "#/$defs/realName"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "J3": {
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/realName"
+                  },
+                  "control": {
+                    "properties": {
+                      "item_name": {
+                        "$ref": "#/$defs/realName"
+                      },
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "item_name": {
+                              "$ref": "#/$defs/realName"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "J4": {
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/realName"
+                  },
+                  "control": {
+                    "properties": {
+                      "item_name": {
+                        "$ref": "#/$defs/realName"
+                      },
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "item_name": {
+                              "$ref": "#/$defs/realName"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "J5": {
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/realName"
+                  },
+                  "control": {
+                    "properties": {
+                      "item_name": {
+                        "$ref": "#/$defs/realName"
+                      },
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "item_name": {
+                              "$ref": "#/$defs/realName"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "J6": {
+                "properties": {
+                  "label": {
+                    "$ref": "#/$defs/realName"
+                  },
+                  "control": {
+                    "properties": {
+                      "item_name": {
+                        "$ref": "#/$defs/realName"
+                      },
+                      "targets": {
+                        "items": {
+                          "properties": {
+                            "item_name": {
+                              "$ref": "#/$defs/realName"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "tcp_frames": {
+            "properties": {
+              "left": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/realName"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "right": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/realName"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

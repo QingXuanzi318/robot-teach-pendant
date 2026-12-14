@@ -1,0 +1,224 @@
+{
+  "schema_version": 1,
+  "purpose": "DEMO_ONLY",
+  "station": {
+    "file": null,
+    "simulation_only": true
+  },
+  "axes": {
+    "J1": {
+      "label": "中央底座旋转 DEMO_ONLY",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": -180,
+      "max_value": 180,
+      "home_value": 0,
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": 0,
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "DEMO_ONLY_J1",
+            "motion_type": "rotation",
+            "axis_local": "z",
+            "direction": 1,
+            "scale": 1,
+            "reference_pose": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "J2": {
+      "label": "中央电动推杆升降 DEMO_ONLY",
+      "motion_type": "prismatic",
+      "unit": "mm",
+      "min_value": 0,
+      "max_value": 100,
+      "home_value": 0,
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": 0,
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "DEMO_ONLY_J2",
+            "motion_type": "translation",
+            "axis_local": "z",
+            "direction": 1,
+            "scale": 1,
+            "reference_pose": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "J3": {
+      "label": "左侧旋转 DEMO_ONLY",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": -180,
+      "max_value": 180,
+      "home_value": 0,
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": 0,
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "DEMO_ONLY_J3",
+            "motion_type": "rotation",
+            "axis_local": "z",
+            "direction": 1,
+            "scale": 1,
+            "reference_pose": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "J4": {
+      "label": "右侧旋转 DEMO_ONLY",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": -180,
+      "max_value": 180,
+      "home_value": 0,
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": 0,
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "DEMO_ONLY_J4",
+            "motion_type": "rotation",
+            "axis_local": "z",
+            "direction": 1,
+            "scale": 1,
+            "reference_pose": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "J5": {
+      "label": "左侧夹爪 DEMO_ONLY",
+      "motion_type": "gripper",
+      "unit": "percent",
+      "min_value": 0,
+      "max_value": 100,
+      "home_value": 0,
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": 0,
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "DEMO_ONLY_J5_Finger_A",
+            "motion_type": "translation",
+            "axis_local": "z",
+            "direction": 1,
+            "scale": 1,
+            "reference_pose": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "item_name": "DEMO_ONLY_J5_Finger_B",
+            "motion_type": "translation",
+            "axis_local": "z",
+            "direction": -1,
+            "scale": 1,
+            "reference_pose": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    },
+    "J6": {
+      "label": "右侧夹爪 DEMO_ONLY",
+      "motion_type": "gripper",
+      "unit": "percent",
+      "min_value": 0,
+      "max_value": 100,
+      "home_value": 0,
+      "control": {
+        "mode": "frame_pose",
+        "reference_value": 0,
+        "reference_pose_rule": "explicit",
+        "targets": [
+          {
+            "item_name": "DEMO_ONLY_J6_Finger_A",
+            "motion_type": "translation",
+            "axis_local": "z",
+            "direction": 1,
+            "scale": 1,
+            "reference_pose": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "item_name": "DEMO_ONLY_J6_Finger_B",
+            "motion_type": "translation",
+            "axis_local": "z",
+            "direction": -1,
+            "scale": 1,
+            "reference_pose": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "tcp_frames": {
+    "left": null,
+    "right": null
+  }
+}
