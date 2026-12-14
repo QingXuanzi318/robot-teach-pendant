@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "purpose": "REAL",
+  "station": {
+    "file": "robot_station.rdk",
+    "simulation_only": true
+  },
+  "axes": {
+    "J1": {
+      "label": "中央底座旋转",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": -135,
+      "max_value": 135,
+      "home_value": 0,
+      "control": {
+        "mode": "mechanism_joint",
+        "item_name": "J1_Turn",
+        "joint_index": 0,
+        "direction": 1,
+        "scale": 1,
+        "reference_value": 0
+      }
+    },
+    "J2": {
+      "label": "中央电动推杆升降",
+      "motion_type": "prismatic",
+      "unit": "mm",
+      "min_value": 0,
+      "max_value": 100,
+      "home_value": 0,
+      "control": {
+        "mode": "mechanism_joint",
+        "item_name": "J2_Lift",
+        "joint_index": 0,
+        "direction": 1,
+        "scale": 1,
+        "reference_value": 0
+      }
+    },
+    "J3": {
+      "label": "左侧旋转",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": 0,
+      "max_value": 180,
+      "home_value": 0,
+      "control": {
+        "mode": "mechanism_joint",
+        "item_name": "J3_Wrist_L",
+        "joint_index": 0,
+        "direction": 1,
+        "scale": 1,
+        "reference_value": 0
+      }
+    },
+    "J4": {
+      "label": "右侧旋转",
+      "motion_type": "revolute",
+      "unit": "deg",
+      "min_value": 0,
+      "max_value": 180,
+      "home_value": 0,
+      "control": {
+        "mode": "mechanism_joint",
+        "item_name": "J4_Wrist_R",
+        "joint_index": 0,
+        "direction": 1,
+        "scale": 1,
+        "reference_value": 0
+      }
+    },
+    "J5": {
+      "label": "左侧夹爪",
+      "motion_type": "gripper",
+      "unit": "mm",
+      "min_value": 50,
+      "max_value": 70,
+      "home_value": 70,
+      "control": {
+        "mode": "mechanism_joint",
+        "item_name": "J5_Grip_L",
+        "joint_index": 0,
+        "direction": 1,
+        "scale": 1,
+        "reference_value": 0
+      }
+    },
+    "J6": {
+      "label": "右侧夹爪",
+      "motion_type": "gripper",
+      "unit": "mm",
+      "min_value": 50,
+      "max_value": 70,
+      "home_value": 70,
+      "control": {
+        "mode": "mechanism_joint",
+        "item_name": "J6_Grip_R",
+        "joint_index": 0,
+        "direction": 1,
+        "scale": 1,
+        "reference_value": 0
+      }
+    }
+  },
+  "tcp_frames": {
+    "left": "TCP_L",
+    "right": "TCP_R"
+  }
+}
