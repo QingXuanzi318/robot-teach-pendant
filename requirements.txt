@@ -1,1 +1,1 @@
-# Phase 1 runtime uses only the Python standard library.
+# Backend runtime uses only the Python standard library. UI: requirements-ui.txt

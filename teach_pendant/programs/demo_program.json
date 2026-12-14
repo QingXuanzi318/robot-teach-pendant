@@ -1,0 +1,104 @@
+{
+  "schema_version": 4,
+  "name": "demo_program",
+  "saved_at": "2026-12-14 13:20:00",
+  "joint_units": {
+    "J1": "°",
+    "J2": "mm",
+    "J3": "°",
+    "J4": "°",
+    "J5": "mm",
+    "J6": "mm"
+  },
+  "workspace": {
+    "length_x_mm": 700.0,
+    "width_y_mm": 400.0,
+    "cylinder_diameter_mm": 50.0,
+    "cylinder_height_mm": 80.0,
+    "center_pitch_mm": 100.0,
+    "symmetry": "axis_y"
+  },
+  "process_order": [
+    "A1-A2",
+    "B1-B2",
+    "A3-A4",
+    "B3-B4",
+    "A5",
+    "B5"
+  ],
+  "gripper_sequence_mm": {
+    "open": 55,
+    "close": 48
+  },
+  "speed": 55,
+  "current_joints": {
+    "J1": 0,
+    "J2": 285,
+    "J3": 0,
+    "J4": 0,
+    "J5": 55,
+    "J6": 55
+  },
+  "points": [
+    {
+      "id": "demo-1",
+      "name": "01 复位 / 夹爪张开",
+      "joints": {
+        "J1": 0,
+        "J2": 285,
+        "J3": 0,
+        "J4": 0,
+        "J5": 55,
+        "J6": 55
+      },
+      "tcp": {},
+      "created_at": "2026-12-14 13:20:00",
+      "status": "示例"
+    },
+    {
+      "id": "demo-2",
+      "name": "02 夹取 A1-A2",
+      "joints": {
+        "J1": 26.6,
+        "J2": 300,
+        "J3": 0,
+        "J4": 0,
+        "J5": 48,
+        "J6": 48
+      },
+      "tcp": {},
+      "created_at": "2026-12-14 13:20:00",
+      "status": "示例"
+    },
+    {
+      "id": "demo-3",
+      "name": "03 大转台转运",
+      "joints": {
+        "J1": 153.4,
+        "J2": 330,
+        "J3": 0,
+        "J4": 0,
+        "J5": 48,
+        "J6": 48
+      },
+      "tcp": {},
+      "created_at": "2026-12-14 13:20:00",
+      "status": "示例"
+    },
+    {
+      "id": "demo-4",
+      "name": "04 放置 B1-B2",
+      "joints": {
+        "J1": 153.4,
+        "J2": 300,
+        "J3": 0,
+        "J4": 0,
+        "J5": 55,
+        "J6": 55
+      },
+      "tcp": {},
+      "created_at": "2026-12-14 13:20:00",
+      "status": "示例"
+    }
+  ]
+}
