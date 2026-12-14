@@ -493,6 +493,15 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self._build_menu()
         self._bind_controller()
+        if getattr(self.controller, "backend_mode", False):
+            self.teach_panel.data_source.setText("待接入后端")
+            self.teach_panel.setEnabled(False)
+            self.teach_panel.setToolTip("待接入后端：Phase 3 示教及轨迹")
+            self.workspace_panel.start_btn.setEnabled(False)
+            self.workspace_panel.start_btn.setText("待接入后端")
+            self.workspace_panel.reset_btn.setEnabled(False)
+            self.workspace_panel.status_label.setText("DEMO_ONLY 静态地图 · 自动搬运待接入后端")
+            self.tcp_panel.apply_btn.setEnabled(False)
         self._install_shortcuts()
 
         self.setWindowTitle("示教再现机器人 · 上位机示教器")
@@ -589,7 +598,7 @@ class MainWindow(QMainWindow):
         source_layout.setContentsMargins(12, 0, 4, 0)
         source_layout.setSpacing(6)
         source_layout.addWidget(Dot("#25C29A", 8))
-        source_label = QLabel("模拟器在线")
+        self.source_label = source_label = QLabel("MockController · UI演示")
         source_label.setObjectName("timeLabel")
         source_layout.addWidget(source_label)
         layout.addWidget(source)
@@ -781,9 +790,14 @@ class MainWindow(QMainWindow):
 
     # ----------------------------------------------------------------- events
     def _state_changed(self, state: dict) -> None:
+        if getattr(self.controller, "backend_mode", False):
+            self.source_label.setText(f"FakeAdapter · DEMO_ONLY · {'已连接' if state['connected'] else '未连接'}")
         self.robot_view.set_joints({f"J{i}": state[f"J{i}"] for i in range(1, 7)})
 
     def _tcp_changed(self, pose: dict) -> None:
+        if pose.get("available") is False:
+            self.robot_view.setToolTip("TCP N/A · " + str(pose.get("reason")))
+            return
         self.robot_view.setToolTip(
             "TCP  " + "  ".join(f"{key} {value:g}" for key, value in pose.items())
         )
@@ -868,12 +882,18 @@ class MainWindow(QMainWindow):
         )
 
     def _record_current(self) -> None:
+        if getattr(self.controller, "backend_mode", False):
+            self.controller.record_point(); return
         self.teach_panel._record_point()
 
     def _save_current(self) -> None:
+        if getattr(self.controller, "backend_mode", False):
+            self.controller.save_program(); return
         self.teach_panel._save_program()
 
     def _load_current(self) -> None:
+        if getattr(self.controller, "backend_mode", False):
+            self.controller.load_program(); return
         self.teach_panel._load_program()
 
     def _show_settings(self) -> None:
@@ -889,9 +909,9 @@ class MainWindow(QMainWindow):
         title.setObjectName("cardTitle")
         layout.addWidget(title)
         text = QLabel(
-            "当前数据源：MockController\n"
-            "关节单位：J1 / J3 / J4 = 度（°），J2 = 毫米（mm），J5 / J6 = %\n"
-            "速度范围：5–100%\n"
+            f"当前数据源：{getattr(self.controller, 'source_name', 'MockController · UI演示')}\n"
+            "关节单位：J1 / J3 / J4 = 度（°），J2 = 毫米（mm），J5 / J6 = 毫米（mm，演示）\n"
+            "速度范围：后端 0–100%；Mock UI 5–100%\n"
             "后端接入点：替换 MockController，保持 state_changed / set_joint / "
             "record_point / start_playback 等接口不变。"
         )
@@ -935,5 +955,9 @@ class MainWindow(QMainWindow):
             self._toast._reposition()
 
     def closeEvent(self, event: QCloseEvent) -> None:
-        self.controller.stop_playback(emit_event=False)
+        if getattr(self.controller, "backend_mode", False):
+            self.controller.close()
+        else:
+            self.controller.stop_playback(emit_event=False)
+            self.controller.stop_material_task(emit_event=False)
         super().closeEvent(event)

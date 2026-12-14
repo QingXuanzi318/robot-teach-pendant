@@ -58,6 +58,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="示教再现机器人上位机 UI")
     parser.add_argument("--screenshot", type=Path, help="渲染窗口截图后退出，供文档/验收使用")
     parser.add_argument("--view", choices=("robot", "workspace"), default="robot", help="启动时显示的视图")
+    parser.add_argument("--mode", choices=("mock", "fake"), default="mock")
     return parser.parse_args()
 
 
@@ -67,7 +68,23 @@ def main() -> int:
     app.setApplicationName("Robot Teach Pendant")
     app.setOrganizationName("Composite Robot Lab")
     app.setFont(QFont("PingFang SC", 10))
-    window = MainWindow()
+    bridge = None
+    if args.mode == "fake":
+        from backend.manifest import load_manifest
+        from backend.adapters.fake_adapter import FakeAdapter
+        from backend.robot_controller import RobotController
+        from teach_pendant.integration.qt_controller_bridge import QtControllerBridge
+        path = Path(__file__).resolve().parent / "config/ui_demo_manifest.json"
+        manifest = load_manifest(path)
+        controller = RobotController(FakeAdapter(manifest), path)
+        bridge = QtControllerBridge(controller, manifest)
+        controller.connect()
+    try:
+        window = MainWindow(mock_controller=bridge)
+    except Exception:
+        if bridge is not None: bridge.close()
+        raise
+    if bridge is not None: app.aboutToQuit.connect(bridge.close)
     if args.view == "workspace":
         window._set_view_page(1, show_toast=False)
     window.show()

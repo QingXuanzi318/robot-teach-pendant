@@ -1,0 +1,103 @@
+import os
+os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+import time
+import pytest
+pytest.importorskip('PySide6')
+import main
+from PySide6.QtWidgets import QApplication
+from backend.manifest import load_manifest
+from backend.adapters.fake_adapter import FakeAdapter
+from backend.robot_controller import RobotController
+from teach_pendant.integration.qt_controller_bridge import QtControllerBridge
+from teach_pendant.ui.main_window import MainWindow
+from teach_pendant.ui.mock_controller import MockController
+
+@pytest.fixture(scope='module')
+def app():return QApplication.instance() or QApplication([])
+
+def wait(app,predicate):
+    end=time.monotonic()+3
+    while time.monotonic()<end:
+        app.processEvents()
+        if predicate():return
+        time.sleep(.01)
+    assert predicate()
+
+@pytest.fixture
+def fake(app):
+    path='config/ui_demo_manifest.json';m=load_manifest(path)
+    c=RobotController(FakeAdapter(m),path);b=QtControllerBridge(c,m)
+    c.connect();wait(app,c.is_connected)
+    w=MainWindow(mock_controller=b);w.show()
+    yield w,b,c
+    w.close();b.close()
+
+def test_fake_mapping_refresh_and_units(app,fake):
+    w,b,c=fake
+    assert not isinstance(b,MockController)
+    assert w.joint_panel.rows['J2'].spin.maximum()==420
+    for axis in ('J5','J6'):assert w.joint_panel.rows[axis].spin.suffix()==' mm'
+    for axis,value in [('J1',30),('J2',285),('J3',20),('J4',-20),('J5',55),('J6',55)]:b.set_joint(axis,value)
+    wait(app,lambda:c.get_state().axis_values['J2']==285)
+    wait(app,lambda:w.robot_view.joints['J2']==285)
+    b.nudge_joint('J2',1,2);wait(app,lambda:c.get_state().axis_values['J2']==287)
+    b.set_speed(0);wait(app,lambda:w.joint_panel.speed_value.text()=='0.0%' or w.joint_panel.speed_value.text()=='0%')
+    assert c.get_state().speed_percent==0
+    b.home_all();wait(app,lambda:c.get_state().axis_values['J2']==0)
+    assert w.teach_panel.isEnabled() and not w.workspace_panel.start_btn.isEnabled()
+    assert 'FakeAdapter' in w.source_label.text()
+
+def test_feedback_coalescing_and_limit_restore(app,fake):
+    w,b,c=fake;errors=[];b.event_raised.connect(lambda m,l:errors.append((m,l)))
+    for i in range(1000):b.set_joint('J2',i%420)
+    assert len(b._pending)==1
+    wait(app,lambda:c.get_state().axis_values['J2']==999%420)
+    wait(app,lambda:not b._inflight)
+    for _ in range(20):app.processEvents()
+    assert not b._pending and c._commands.empty()
+    b.set_joint('J2',999)
+    wait(app,lambda:bool(errors))
+    assert c.get_state().axis_values['J2']==999%420
+    assert w.joint_panel.rows['J2'].spin.value()==999%420
+
+def test_tcp_unavailable_switch_and_close(app,fake):
+    w,b,c=fake
+    b.set_active_tcp_side('right')
+    assert b.tcp['available'] is False and b.tcp['X'] is None
+    assert not w.tcp_panel.apply_btn.isEnabled()
+    for spin in w.tcp_panel.inputs.values():
+        assert not spin.isEnabled() and 'N/A' in spin.lineEdit().text()
+    w.close();assert not c._worker.is_alive()
+
+def test_mock_preserved(app):
+    w=MainWindow();w.show();app.processEvents()
+    try:
+        m=w.controller;assert isinstance(m,MockController) and len(m.points)==4
+        assert m.start_material_task();assert m._material_timer.isActive()
+        m.stop_material_task();assert m.start_playback();assert m._play_timer.isActive()
+    finally:w.close()
+    assert not m._play_timer.isActive() and not m._material_timer.isActive()
+
+def test_mock_program_roundtrip_and_task_targets(app,tmp_path):
+    m=MockController()
+    try:
+        path=tmp_path/'mock.json';m.save_program(path);count=len(m.points)
+        m.clear_points();m.load_program(path);assert len(m.points)==count
+        assert m.start_material_task()
+        for stage in ('to_pick','close_both','transfer','descend_place','open_both','lift'):
+            assert set(m._mission_joint_targets(stage))=={'J1','J2','J3','J4','J5','J6'}
+    finally:m.stop_playback(emit_event=False);m.stop_material_task(emit_event=False)
+
+def test_fake_teach_save_load_play(app,fake,tmp_path):
+    w,b,c=fake;c._segment_duration=.1
+    b.set_joint('J2',200);wait(app,lambda:c.get_state().axis_values['J2']==200)
+    b.record_point('P1');wait(app,lambda:len(b.points)==1)
+    assert w.teach_panel.isEnabled() and b.points[0]['joints']['J2']==200
+    path=tmp_path/'backend.json';b.save_program(path);wait(app,path.exists)
+    b.delete_point('P1');wait(app,lambda:not b.points)
+    b.load_program(path);wait(app,lambda:len(b.points)==1)
+    b.home_all();wait(app,lambda:c.get_state().axis_values['J2']==0)
+    b.start_playback();wait(app,lambda:b.playback_state=='playing')
+    b.pause_playback();wait(app,lambda:b.playback_state=='paused')
+    b.start_playback();wait(app,lambda:b.playback_state=='idle' and c.get_state().axis_values['J2']==200)
+    assert w.robot_view.joints['J2']==200

@@ -68,3 +68,19 @@ finally:
 未实现：示教点管理、JSON 程序存取、轨迹插值和播放、RobotController、RoboDKAdapter、UI、硬件和蓝牙。成员 C 仍依据 docs/contracts/CONTROLLER_API.md 构建 MockController；FakeAdapter 是 Adapter 层，不能作为最终 UI 入口。Phase 5 才提供完整 RobotController。Phase 1 冻结接口未修改。
 
 成员 A 仍需提供 Station、确认的 Item 和层级、限位/零位/正方向、固定参考位姿、夹爪比例及 TCP 定义。本阶段通过不能代表真实 RoboDK 集成通过。
+
+## Phase 2.5 增量
+
+现已提供 RobotController 基础异步命令和 UI QtControllerBridge，尚未提供完整示教/轨迹服务。成员 C 原 Mock 保留；安装 requirements-ui.txt 后使用 `python main.py --mode mock` 或 `python main.py --mode fake`。Fake UI 使用独立 DEMO_ONLY 的 config/ui_demo_manifest.json；原 fake_manifest 保持不变。详情见 docs/integration/UI_BACKEND_INTEGRATION.md。本说明此前关于 Controller 尚未实现的表述仅指 Phase 2 历史状态，完整 Controller 仍待后续阶段。
+
+## Phase 3：Fake 示教再现
+
+在原 RobotController 与 QtControllerBridge 上增量接入 MotionEngine 和 TrajectoryManager；未修改 FakeAdapter、Station 协议或成员 C 面板业务逻辑。使用 `python main.py --mode fake`，示教面板由桥接能力启用：记录、删除、清空、保存/加载、播放、暂停、继续、停止。重命名因 V1.0 未定义接口而明确禁用，不伪造成功；自动搬运仍未接入。Mock 模式原样保留。
+
+`config/motion_settings.json` 配置每段运动时间（默认 1 秒）和更新频率（默认 30 Hz）。从当前状态插值到第一点再顺序到后续点；六轴共用同一比例，旋转按直接数值插值，不绕最短角度。速度倍率对运动和停留推进时间生效，0% 冻结推进但不等于暂停。暂停保留位置和停留进度，停止保留当前位置并终结播放。暂停/继续/停止走控制队列，不排在整段轨迹后面；API 在途调用不能强制中断。
+
+所有 Adapter 操作（含插值）仅在 Controller 原有 worker 串行执行；状态读取和事件轮询不访问设备。已受理播放的 command_completed 只在 finished/stopped 后产生；motion_* 和 motion_progress 带原播放 command_id。暂停/继续/停止命令也各自有终态。关闭停止当前播放，处理已受理命令后断开并 join。
+
+记录默认 dwell_time=0、description 为空。可加载程序设置每点 dwell_time 与备注。正式 JSON 含 schema_version=1、program_name、created_at、description、axis_units、points（name/axis_values/dwell_time/description/recorded_at）。轴值、限位、唯一名称、完整六轴与单位在读取时校验；加载失败保留旧程序，保存使用同目录临时文件、flush/fsync 后 os.replace。为兼容最初格式，axis_units 可缺省，此时按当前 Manifest 单位解释；跨单位程序应保留 axis_units，UI Mock 的旧程序格式明确拒绝，不自动猜测转换。
+
+独立演示：`python -m examples.trajectory_demo`。测试：`python -m pytest -q`，Qt 可选测试在 tests/qt，无 Qt 时跳过。当前验证为 Fake 逻辑和 offscreen UI，不是桌面人工操作或 RoboDK 仿真验收。

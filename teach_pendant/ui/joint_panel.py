@@ -162,7 +162,7 @@ class JointPanel(Card):
         root.addLayout(header)
         root.addSpacing(9)
 
-        for spec in JOINT_SPECS:
+        for spec in getattr(controller, "joint_specs", JOINT_SPECS):
             row = JointRow(spec, controller)
             row.focused.connect(self._row_focused)
             self.rows[spec["name"]] = row
@@ -178,7 +178,7 @@ class JointPanel(Card):
         speed_row.addWidget(speed_label)
         self.speed_slider = QSlider(Qt.Orientation.Horizontal)
         self.speed_slider.setObjectName("speedSlider")
-        self.speed_slider.setRange(5, 100)
+        self.speed_slider.setRange(0 if getattr(controller, "backend_mode", False) else 5, 100)
         self.speed_slider.setCursor(Qt.CursorShape.PointingHandCursor)
         speed_row.addWidget(self.speed_slider, 1)
         self.speed_value = QLabel("55%")
@@ -221,10 +221,10 @@ class JointPanel(Card):
         self.speed_value.setText(f"{value}%")
         self.controller.set_speed(value)
 
-    def _sync_speed(self, value: int) -> None:
+    def _sync_speed(self, value: float) -> None:
         if self.speed_slider.value() != value:
             self.speed_slider.blockSignals(True)
-            self.speed_slider.setValue(value)
+            self.speed_slider.setValue(round(value))
             self.speed_slider.blockSignals(False)
         self.speed_value.setText(f"{value}%")
 

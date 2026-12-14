@@ -111,7 +111,14 @@ class TCPPanel(Card):
 
     def update_tcp(self, pose: dict[str, float]) -> None:
         self._syncing = True
+        available = pose.get("available", True)
+        self.apply_btn.setEnabled(available and not getattr(self.controller, "backend_mode", False))
         for name, spin in self.inputs.items():
+            spin.setEnabled(available)
+            if not available:
+                spin.lineEdit().setText("N/A · 未配置")
+                spin.setToolTip(str(pose.get("reason", "unavailable")))
+                continue
             # Preserve a value being edited until the user leaves the field.
             if not spin.hasFocus():
                 spin.setValue(float(pose.get(name, 0.0)))
