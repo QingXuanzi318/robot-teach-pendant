@@ -5,8 +5,8 @@ from __future__ import annotations
 from datetime import datetime
 from pathlib import Path
 
-from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QAction, QCloseEvent, QFont, QKeySequence, QShortcut
+from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtGui import QAction, QCloseEvent, QDesktopServices, QFont, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QButtonGroup,
     QDialog,
@@ -67,7 +67,7 @@ QFrame#topBar {
 }
 QLabel#appTitle {
     color: #F7FAFB;
-    font-size: 19px;
+    font-size: 18px;
     font-weight: 700;
 }
 QLabel#appSubtitle {
@@ -98,13 +98,6 @@ QLabel#sideMode {
     color: #748B98;
     font-size: 9px;
 }
-QLabel#userAvatar {
-    background: #F59E0B;
-    color: #15242D;
-    border-radius: 15px;
-    font-weight: 800;
-    font-size: 12px;
-}
 QWidget#workspace { background: #EDF2F5; }
 
 QFrame#card {
@@ -115,10 +108,48 @@ QFrame#card {
 QFrame#viewHeader {
     background: #FFFFFF;
     border: none;
-    border-bottom: 1px solid #E5EBEF;
+    border-bottom: 1px solid #E8EDF1;
     border-top-left-radius: 13px;
     border-top-right-radius: 13px;
 }
+QFrame#viewControls {
+    background: #F8FAFB;
+    border: none;
+    border-bottom: 1px solid #E5EBEF;
+}
+QLabel#controlLabel {
+    color: #8A9AA3;
+    font-size: 9px;
+    font-weight: 700;
+}
+QToolButton#viewTabButton {
+    min-height: 28px;
+    min-width: 64px;
+    padding: 0 12px;
+    border: 1px solid #DCE5EA;
+    border-radius: 7px;
+    background: #F4F7F9;
+    color: #6C7F89;
+    font-size: 10px;
+    font-weight: 700;
+}
+QToolButton#viewTabButton:hover { background: #FFFFFF; color: #263C47; border-color: #BFCED5; }
+QToolButton#viewTabButton:checked {
+    background: #172A34;
+    color: #FFFFFF;
+    border-color: #172A34;
+}
+QToolButton#svgButton {
+    min-height: 26px;
+    padding: 0 10px;
+    border: 1px solid #E9C888;
+    border-radius: 7px;
+    background: #FFF7E7;
+    color: #A55E00;
+    font-size: 9px;
+    font-weight: 700;
+}
+QToolButton#svgButton:hover { background: #FFF0D4; border-color: #E0AE4E; color: #7E4700; }
 QLabel#cardTitle {
     color: #172832;
     font-size: 16px;
@@ -345,7 +376,7 @@ QFrame#workspaceFooter {
     border-bottom-right-radius: 13px;
 }
 QLabel#taskStep {
-    min-height: 18px;
+    min-height: 19px;
     padding: 0 5px;
     border-radius: 5px;
     background: #132730;
@@ -415,6 +446,34 @@ QLabel#tcpAxisLabel {
     font-weight: 700;
     padding-left: 3px;
 }
+QFrame#teachToolbar {
+    background: #F6F8FA;
+    border: 1px solid #E4EBEF;
+    border-radius: 9px;
+}
+QLabel#toolbarGroupLabel {
+    color: #8999A2;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 0 3px;
+}
+QFrame#toolbarSeparator { background: #D7E1E6; border: none; }
+QPushButton#workspaceBackButton {
+    min-height: 21px;
+    max-height: 21px;
+    padding: 0 9px;
+    border: 1px solid #38525E;
+    border-radius: 5px;
+    background: #16303A;
+    color: #CFDDE3;
+    font-size: 8px;
+    font-weight: 700;
+}
+QPushButton#workspaceBackButton:hover { background: #F59E0B; color: #17262E; border-color: #F59E0B; }
+QPushButton#workspaceBackButton:pressed { background: #D78200; }
+QTableWidget#teachTable QScrollBar:horizontal { height: 0px; background: transparent; }
+QTableWidget#teachTable QScrollBar::handle:horizontal { background: transparent; }
+
 QTableWidget#teachTable {
     background: #FFFFFF;
     alternate-background-color: #F8FAFB;
@@ -506,7 +565,7 @@ class MainWindow(QMainWindow):
 
         self.setWindowTitle("示教再现机器人 · 上位机示教器")
         self.resize(1510, 940)
-        self.setMinimumSize(1240, 800)
+        self.setMinimumSize(1240, 840)
         self.setStyleSheet(APP_STYLE)
         self._clock_timer = QTimer(self)
         self._clock_timer.timeout.connect(self._update_clock)
@@ -553,7 +612,7 @@ class MainWindow(QMainWindow):
         workspace_layout.addLayout(top_row, 1)
 
         self.teach_panel = TeachPanel(self.controller, self.programs_dir)
-        self.teach_panel.setFixedHeight(238)
+        self.teach_panel.setFixedHeight(274)
         workspace_layout.addWidget(self.teach_panel, 0)
         body.addWidget(workspace, 1)
         root_layout.addLayout(body, 1)
@@ -565,17 +624,17 @@ class MainWindow(QMainWindow):
     def _build_top_bar(self) -> QWidget:
         bar = QFrame()
         bar.setObjectName("topBar")
-        bar.setFixedHeight(70)
+        bar.setFixedHeight(68)
         layout = QHBoxLayout(bar)
-        layout.setContentsMargins(22, 10, 22, 10)
+        layout.setContentsMargins(22, 9, 22, 9)
         layout.setSpacing(12)
 
         layout.addWidget(BrandMark())
         title_box = QVBoxLayout()
         title_box.setSpacing(0)
-        title = QLabel("ROBOT TEACH PENDANT")
+        title = QLabel("示教再现机器人")
         title.setObjectName("appTitle")
-        subtitle = QLabel("示教再现机器人  /  复合六轴上位机")
+        subtitle = QLabel("复合六轴 · MuJoCo 3D 仿真上位机")
         subtitle.setObjectName("appSubtitle")
         title_box.addWidget(title)
         title_box.addWidget(subtitle)
@@ -583,22 +642,26 @@ class MainWindow(QMainWindow):
 
         divider = QFrame()
         divider.setObjectName("topDivider")
-        divider.setFixedHeight(30)
+        divider.setFixedHeight(28)
         layout.addWidget(divider)
-        eyebrow = QLabel("运行总览")
+        eyebrow = QLabel("本地仿真工作台")
         eyebrow.setObjectName("headerEyebrow")
         layout.addWidget(eyebrow)
         layout.addStretch(1)
 
-        layout.addWidget(PillLabel("本地仿真", "warning"))
-        layout.addWidget(PillLabel("MEMBERS · C UI", "neutral"))
+        layout.addWidget(PillLabel("MuJoCo 3D", "blue"))
 
         source = QWidget()
         source_layout = QHBoxLayout(source)
-        source_layout.setContentsMargins(12, 0, 4, 0)
+        source_layout.setContentsMargins(10, 0, 2, 0)
         source_layout.setSpacing(6)
         source_layout.addWidget(Dot("#25C29A", 8))
-        self.source_label = source_label = QLabel("MockController · UI演示")
+        initial_source = (
+            getattr(self.controller, "source_name", "MuJoCo · 内嵌3D仿真")
+            if getattr(self.controller, "backend_mode", False)
+            else "模拟数据在线"
+        )
+        self.source_label = source_label = QLabel(initial_source)
         source_label.setObjectName("timeLabel")
         source_layout.addWidget(source_label)
         layout.addWidget(source)
@@ -608,12 +671,6 @@ class MainWindow(QMainWindow):
         self.time_label.setMinimumWidth(94)
         self.time_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         layout.addWidget(self.time_label)
-
-        avatar = QLabel("C")
-        avatar.setObjectName("userAvatar")
-        avatar.setFixedSize(30, 30)
-        avatar.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(avatar)
         return bar
 
     def _build_sidebar(self) -> QWidget:
@@ -654,40 +711,43 @@ class MainWindow(QMainWindow):
         layout.addWidget(status)
         return side
 
+    def _is_embedded_mujoco(self) -> bool:
+        return hasattr(self.controller, "render_mapping_path")
+
     def _build_view_card(self) -> QWidget:
         card = Card()
-        card.setMinimumHeight(330)
+        card.setMinimumHeight(350)
         layout = QVBoxLayout(card)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
         header = QFrame()
         header.setObjectName("viewHeader")
-        header.setFixedHeight(55)
+        header.setFixedHeight(54)
         header_layout = QHBoxLayout(header)
         header_layout.setContentsMargins(16, 7, 13, 7)
         header_layout.setSpacing(9)
         title_box = QVBoxLayout()
         title_box.setSpacing(0)
-        self.view_title = QLabel("机器人机构")
+        self.view_title = QLabel("MuJoCo 3D 实时仿真")
         self.view_title.setObjectName("viewTitle")
-        self.view_subtitle = QLabel("中央大转台 · 电动推杆 · 刚性铝型材横梁")
+        self.view_subtitle = QLabel("内嵌 MuJoCo 渲染 · 六轴状态双向同步")
         self.view_subtitle.setObjectName("viewSubtitle")
         title_box.addWidget(self.view_title)
         title_box.addWidget(self.view_subtitle)
         header_layout.addLayout(title_box)
         header_layout.addStretch(1)
 
-        self.view_info_pill = PillLabel("ROBODK 视图预留", "blue")
+        self.view_info_pill = PillLabel("MUJOCO · LIVE 3D", "blue")
         header_layout.addWidget(self.view_info_pill)
 
         self.view_page_group = QButtonGroup(self)
         self.view_page_group.setExclusive(True)
         self.view_page_buttons: list[QToolButton] = []
-        for index, label in enumerate(("机构视图", "作业地图")):
+        for index, label in enumerate(("3D 机构", "作业地图")):
             button = QToolButton()
             button.setText(label)
-            button.setObjectName("segmentButton")
+            button.setObjectName("viewTabButton")
             button.setCheckable(True)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
             button.setChecked(index == 0)
@@ -695,10 +755,20 @@ class MainWindow(QMainWindow):
             self.view_page_group.addButton(button)
             self.view_page_buttons.append(button)
             header_layout.addWidget(button)
+        layout.addWidget(header)
+
+        self.view_controls = QFrame()
+        self.view_controls.setObjectName("viewControls")
+        self.view_controls.setFixedHeight(38)
+        controls_layout = QHBoxLayout(self.view_controls)
+        controls_layout.setContentsMargins(15, 5, 13, 5)
+        controls_layout.setSpacing(6)
+        view_label = QLabel("视角")
+        view_label.setObjectName("controlLabel")
+        controls_layout.addWidget(view_label)
 
         self.camera_group = QButtonGroup(self)
         self.camera_group.setExclusive(True)
-        self.camera_controls: list[QWidget] = []
         for mode in ("透视", "正视", "侧视"):
             button = QToolButton()
             button.setText(mode)
@@ -708,24 +778,33 @@ class MainWindow(QMainWindow):
             button.setChecked(mode == "透视")
             button.clicked.connect(lambda checked=False, m=mode: self._set_camera(m))
             self.camera_group.addButton(button)
-            header_layout.addWidget(button)
-            self.camera_controls.append(button)
+            controls_layout.addWidget(button)
 
         zoom_out = QToolButton()
         zoom_out.setText("−")
         zoom_out.setObjectName("miniIcon")
+        zoom_out.setToolTip("缩小")
         zoom_out.setCursor(Qt.CursorShape.PointingHandCursor)
         zoom_out.clicked.connect(lambda: self._zoom(-0.08))
-        header_layout.addWidget(zoom_out)
-        self.camera_controls.append(zoom_out)
+        controls_layout.addSpacing(2)
+        controls_layout.addWidget(zoom_out)
         zoom_in = QToolButton()
         zoom_in.setText("+")
         zoom_in.setObjectName("miniIcon")
+        zoom_in.setToolTip("放大")
         zoom_in.setCursor(Qt.CursorShape.PointingHandCursor)
         zoom_in.clicked.connect(lambda: self._zoom(0.08))
-        header_layout.addWidget(zoom_in)
-        self.camera_controls.append(zoom_in)
-        layout.addWidget(header)
+        controls_layout.addWidget(zoom_in)
+        controls_layout.addStretch(1)
+
+        self.svg_btn = QToolButton()
+        self.svg_btn.setText("↗  2D SVG 动画")
+        self.svg_btn.setObjectName("svgButton")
+        self.svg_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.svg_btn.setToolTip("在浏览器中播放独立的 2D SVG 矢量动画")
+        self.svg_btn.clicked.connect(self._open_svg_animation)
+        controls_layout.addWidget(self.svg_btn)
+        layout.addWidget(self.view_controls)
 
         self.view_stack = QStackedWidget()
         if hasattr(self.controller, "render_mapping_path"):
@@ -734,6 +813,7 @@ class MainWindow(QMainWindow):
         else:
             self.robot_view = RobotView()
         self.workspace_panel = WorkspacePanel(self.controller)
+        self.workspace_panel.back_to_3d_requested.connect(lambda: self._set_view_page(0))
         self.view_stack.addWidget(self.robot_view)
         self.view_stack.addWidget(self.workspace_panel)
         layout.addWidget(self.view_stack, 1)
@@ -759,8 +839,9 @@ class MainWindow(QMainWindow):
         self._add_action(control_menu, "模拟急停", None, self.controller.emergency_stop)
 
         view_menu = menu_bar.addMenu("视图")
-        self._add_action(view_menu, "机构视图", None, lambda: self._set_view_page(0))
-        self._add_action(view_menu, "作业地图", None, lambda: self._set_view_page(1))
+        self._add_action(view_menu, "3D 机构视图", QKeySequence("Ctrl+1"), lambda checked=False: self._set_view_page(0))
+        self._add_action(view_menu, "作业地图", QKeySequence("Ctrl+2"), lambda checked=False: self._set_view_page(1))
+        self._add_action(view_menu, "打开 2D SVG 动画", QKeySequence("Ctrl+Shift+S"), self._open_svg_animation)
         view_menu.addSeparator()
         for mode in ("透视", "正视", "侧视"):
             self._add_action(view_menu, mode, None, lambda checked=False, m=mode: self._set_camera(m))
@@ -819,23 +900,37 @@ class MainWindow(QMainWindow):
     def _set_view_page(self, page: int, show_toast: bool = True) -> None:
         if not hasattr(self, "view_stack"):
             return
+        page = 0 if page not in (0, 1) else page
         self.view_stack.setCurrentIndex(page)
         for index, button in enumerate(self.view_page_buttons):
             button.setChecked(index == page)
-        for widget in self.camera_controls:
-            widget.setVisible(page == 0)
+        self.view_controls.setVisible(page == 0)
         if page == 0:
-            self.view_title.setText("机器人机构")
-            self.view_subtitle.setText("中央大转台 · 电动推杆 · 刚性铝型材横梁")
-            self.view_info_pill.setText("MuJoCo 内嵌3D" if hasattr(self.controller, "render_mapping_path") else "ROBODK 视图预留")
-            self.view_info_pill.set_tone("blue")
+            if self._is_embedded_mujoco():
+                self.view_title.setText("MuJoCo 3D 实时仿真")
+                self.view_subtitle.setText("内嵌 MuJoCo 渲染 · 六轴状态双向同步")
+                self.view_info_pill.setText("MUJOCO · LIVE 3D")
+                self.view_info_pill.set_tone("blue")
+            else:
+                self.view_title.setText("机构状态预览")
+                self.view_subtitle.setText("中央大转台 · 电动推杆 · 水平铝型材横梁")
+                self.view_info_pill.setText("2D VECTOR · PREVIEW")
+                self.view_info_pill.set_tone("blue")
         else:
             self.view_title.setText("400 × 700 mm 作业地图")
             self.view_subtitle.setText("左侧 5 件取料 · 右侧轴对称放料 · Ø50 / H80 mm")
             self.view_info_pill.setText("单爪 2 件 · 100 mm")
             self.view_info_pill.set_tone("accent")
         if show_toast:
-            self._toast.show_message("已切换机构视图" if page == 0 else "已切换作业地图", "info", 1200)
+            self._toast.show_message("已切换到 MuJoCo 3D 视图" if page == 0 else "已切换到作业地图", "info", 1200)
+
+    def _open_svg_animation(self) -> None:
+        svg_path = self.project_root / "docs" / "robot_2d_animation.svg"
+        if not svg_path.exists():
+            self._toast.show_message("未找到 2D SVG 动画文件", "warning")
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(str(svg_path)))
+        self._toast.show_message("已在浏览器中打开 2D SVG 动画", "success", 1800)
 
     def _set_camera(self, mode: str) -> None:
         self._set_view_page(0)
@@ -914,7 +1009,9 @@ class MainWindow(QMainWindow):
         layout.addWidget(title)
         text = QLabel(
             f"当前数据源：{getattr(self.controller, 'source_name', 'MockController · UI演示')}\n"
-            "关节单位：J1 / J3 / J4 = 度（°），J2 = 毫米（mm），J5 / J6 = 毫米（mm，演示）\n"
+            "3D 仿真：MuJoCo（内嵌渲染或外部 MuJoCo 后端）\n"
+            "关节单位：J1 / J3 / J4 = 度（°），J2 = 毫米（mm），J5 / J6 = 毫米（mm）\n"
+            "夹爪行程：56–76 mm（56 mm 夹紧，76 mm 张开）\n"
             "速度范围：后端 0–100%；Mock UI 5–100%\n"
             "后端接入点：替换 MockController，保持 state_changed / set_joint / "
             "record_point / start_playback 等接口不变。"
@@ -933,16 +1030,16 @@ class MainWindow(QMainWindow):
             self,
             "关于上位机原型",
             "<b>示教再现机器人 · 上位机示教器</b><br><br>"
-            "成员 C · UI 原型<br>"
-            "PySide6 + MockController<br>"
-            "本地仿真演示版本 · 2026-12-14",
+            "成员 C · PySide6 UI 原型<br>"
+            "MuJoCo 3D 仿真同步接口<br>"
+            "本地仿真演示版本 · 2026-12-15",
         )
 
     def _show_interface_help(self) -> None:
         QMessageBox.information(
             self,
             "后端接口说明",
-            "UI 不直接调用 RoboDK API。\n\n"
+            "UI 不直接调用 MuJoCo SDK；三维视图、六轴状态、TCP、示教与轨迹由后端桥接。\n\n"
             "必选接口：set_joint、set_speed、home_all、record_point、delete_point、"
             "rename_point、start_playback、pause_playback、stop_playback、save_program、load_program。\n\n"
             "必选信号：state_changed、tcp_changed、speed_changed、points_changed、"

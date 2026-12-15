@@ -38,7 +38,7 @@ def test_mechanism_and_tcp():
     before=[i.q[:] for i in r.items]
     with pytest.raises(AxisLimitError):a.set_axis('J5',48)
     assert before==[i.q for i in r.items]
-    a.home();assert a.get_state().axis_values['J5']==70
+    a.home();assert a.get_state().axis_values['J5']==76
     a.disconnect();assert r.closed and not a.is_connected()
 
 def test_missing_and_wrong_type():

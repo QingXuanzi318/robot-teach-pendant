@@ -84,7 +84,8 @@ def build():
             geom(jaw,mi,euler=f'0 0 {-math.pi/4}')
     for j in root.iter('joint'):
         name=j.get('name');logical=name.split('_')[0];c=config['axes'][logical]
-        if logical in ('J5','J6'):low,high=(c['min_value']-70)*.0005,(c['max_value']-70)*.0005
+        if logical in ('J5','J6'):
+            ref=c['home_value'];low,high=(c['min_value']-ref)*.0005,(c['max_value']-ref)*.0005
         else:
             scale=math.pi/180 if c['unit']=='deg' else .001
             low,high=c['min_value']*scale,c['max_value']*scale
@@ -95,7 +96,7 @@ def build():
              'tcp_sites':config['tcp_frames'],'axes':{}}
     for n,c in config['axes'].items():
         if n in ('J5','J6'):
-            targets=[dict(joint=f'{n}_{f}',scale=.0005,reference_value=70) for f in ('A','B')]
+            targets=[dict(joint=f'{n}_{f}',scale=.0005,reference_value=c['home_value']) for f in ('A','B')]
         else:targets=[dict(joint=n,scale=math.pi/180 if c['unit']=='deg' else .001,reference_value=0)]
         mapping['axes'][n]=targets
     (OUT/'mapping.json').write_text(json.dumps(mapping,indent=2)+'\n',encoding='utf-8')

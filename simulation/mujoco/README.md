@@ -17,7 +17,7 @@
 
 robot.xml 为分支 MJCF，meshes 中九个 OBJ 由成员 A 的 STEP 转换。保留 A 的源文件，模型挂载位置来自其 build_station.py。J1/J2 为共享轴；J3/J5 左支，J4/J6 右支。六个逻辑轴对应八个物理关节，夹爪双指各一个 slide。mapping.json 独立描述 MuJoCo joint/site 映射，不修改已冻结的 RoboDK Manifest 格式。
 
-界面旋转 deg、线性 mm；MuJoCo 使用 rad/m。夹爪70mm装配姿态为物理零偏移，50～70mm开口变化由双指各半沿 ±X 运动，比例来源于 A 的构建脚本，不是自行推测。TCP site 位置和初始45°朝向来自 A 的配置说明。
+界面旋转 deg、线性 mm；MuJoCo 使用 rad/m。夹爪76mm装配姿态为物理零偏移，56～76mm开口变化由双指各半沿 ±X 运动，比例来源于 A 的构建脚本，不是自行推测。TCP site 位置和初始45°朝向来自 A 的配置说明。
 
 MJCF 中的惯量/质量仅为使模型可编译的占位值。当前使用 qpos + mj_forward 的运动学显示，不运行 mj_step，不声称动力学、碰撞、重力、抓取或实际硬件控制通过。网格纯视觉，关闭接触。viewer 为显示窗口，机器人位置权威来源仍是 Controller；不要在 viewer 内用鼠标拉机器人当控制命令。
 

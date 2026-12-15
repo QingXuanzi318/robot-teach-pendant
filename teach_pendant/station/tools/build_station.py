@@ -55,7 +55,7 @@ def build(rdk, destination):
             axis_conf = spec['axes'][f'J{number}']
             name = axis_conf['control']['item_name']
             home = axis_conf['home_value']
-            assembled = 70 if kind == MAKE_ROBOT_GRIPPER else 0
+            assembled = home if kind == MAKE_ROBOT_GRIPPER else 0
             low = axis_conf['min_value']
             high = axis_conf['max_value']
             objs = [geometry(j, wcs) for j in indices]

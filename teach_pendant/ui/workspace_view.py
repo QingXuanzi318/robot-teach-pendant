@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QPolygonF, QRadialGradient
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
@@ -253,6 +253,8 @@ class WorkspaceMap(QWidget):
 
 
 class WorkspacePanel(QWidget):
+    back_to_3d_requested = Signal()
+
     def __init__(self, controller: MockController, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.controller = controller
@@ -264,7 +266,7 @@ class WorkspacePanel(QWidget):
 
         footer = QFrame()
         footer.setObjectName("workspaceFooter")
-        footer.setFixedHeight(86)
+        footer.setFixedHeight(88)
         footer_layout = QVBoxLayout(footer)
         footer_layout.setContentsMargins(14, 6, 14, 7)
         footer_layout.setSpacing(5)
@@ -280,6 +282,12 @@ class WorkspacePanel(QWidget):
             label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             step_row.addWidget(label, 1)
             self.step_labels.append(label)
+        self.back3d_btn = QPushButton("← 返回 3D")
+        self.back3d_btn.setObjectName("workspaceBackButton")
+        self.back3d_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.back3d_btn.setToolTip("返回 MuJoCo 3D 机构视图")
+        step_row.addSpacing(4)
+        step_row.addWidget(self.back3d_btn)
         footer_layout.addLayout(step_row)
 
         bottom_row = QHBoxLayout()
@@ -288,9 +296,7 @@ class WorkspacePanel(QWidget):
         self.status_label = QLabel("待搬运 5 件 · 左取右放")
         self.status_label.setObjectName("workspaceStatus")
         bottom_row.addWidget(self.status_label)
-        bottom_row.addWidget(PillLabel("Ø50 · H80", "neutral"))
-        bottom_row.addWidget(PillLabel("100 mm PITCH", "neutral"))
-        bottom_row.addWidget(PillLabel("J1 行程 163.8°", "neutral"))
+        bottom_row.addWidget(PillLabel("Ø50×H80 · PITCH 100 mm", "neutral"))
         bottom_row.addStretch(1)
 
         self.progress = QProgressBar()
@@ -318,6 +324,7 @@ class WorkspacePanel(QWidget):
 
         self.start_btn.clicked.connect(lambda: controller.start_material_task())
         self.reset_btn.clicked.connect(lambda: controller.reset_material_task())
+        self.back3d_btn.clicked.connect(self.back_to_3d_requested.emit)
         controller.state_changed.connect(self.map.update_state)
         controller.materials_changed.connect(self._materials_changed)
         controller.material_task_state_changed.connect(self._task_state_changed)

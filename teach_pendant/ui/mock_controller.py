@@ -21,8 +21,8 @@ JOINT_SPECS: tuple[dict[str, Any], ...] = (
     {"name": "J2", "label": "电动推杆", "min": 0.0, "max": 420.0, "step": 1.0, "unit": "mm", "scope": "整体", "scope_key": "shared"},
     {"name": "J3", "label": "左侧小转台", "min": -180.0, "max": 180.0, "step": 1.0, "unit": "°", "scope": "左端", "scope_key": "left"},
     {"name": "J4", "label": "右侧小转台", "min": -180.0, "max": 180.0, "step": 1.0, "unit": "°", "scope": "右端", "scope_key": "right"},
-    {"name": "J5", "label": "左夹爪开合", "min": 0.0, "max": 80.0, "step": 1.0, "unit": "mm", "scope": "左端", "scope_key": "left"},
-    {"name": "J6", "label": "右夹爪开合", "min": 0.0, "max": 80.0, "step": 1.0, "unit": "mm", "scope": "右端", "scope_key": "right"},
+    {"name": "J5", "label": "左夹爪开合", "min": 56.0, "max": 76.0, "step": 1.0, "unit": "mm", "scope": "左端", "scope_key": "left"},
+    {"name": "J6", "label": "右夹爪开合", "min": 56.0, "max": 76.0, "step": 1.0, "unit": "mm", "scope": "右端", "scope_key": "right"},
 )
 
 JOINT_NAMES = tuple(item["name"] for item in JOINT_SPECS)
@@ -31,8 +31,8 @@ DEMO_JOINTS: dict[str, float] = {
     "J2": 285.0,
     "J3": 0.0,
     "J4": 0.0,
-    "J5": 55.0,
-    "J6": 55.0,
+    "J5": 76.0,
+    "J6": 76.0,
 }
 
 # Task geometry supplied by the mechanical team. The 700 mm direction is X;
@@ -68,7 +68,7 @@ TASK_STEPS: tuple[str, ...] = (
 
 
 class MockController(QObject):
-    """Small deterministic simulator used while the RoboDK backend is absent."""
+    """Small deterministic simulator used while the MuJoCo backend is absent."""
 
     state_changed = Signal(dict)
     tcp_changed = Signal(dict)
@@ -326,12 +326,12 @@ class MockController(QObject):
             "J4": 0.0,
         }
         targets = {
-            "to_pick": {**common, "J1": pick_base, "J2": grasp_height, "J5": 55.0, "J6": 55.0},
-            "close_both": {**common, "J1": pick_base, "J2": grasp_height, "J5": 48.0, "J6": 48.0},
-            "transfer": {**common, "J1": place_base, "J2": clearance, "J5": 48.0, "J6": 48.0},
-            "descend_place": {**common, "J1": place_base, "J2": grasp_height, "J5": 48.0, "J6": 48.0},
-            "open_both": {**common, "J1": place_base, "J2": grasp_height, "J5": 55.0, "J6": 55.0},
-            "lift": {**common, "J1": place_base, "J2": clearance, "J5": 55.0, "J6": 55.0},
+            "to_pick": {**common, "J1": pick_base, "J2": grasp_height, "J5": 76.0, "J6": 76.0},
+            "close_both": {**common, "J1": pick_base, "J2": grasp_height, "J5": 56.0, "J6": 56.0},
+            "transfer": {**common, "J1": place_base, "J2": clearance, "J5": 56.0, "J6": 56.0},
+            "descend_place": {**common, "J1": place_base, "J2": grasp_height, "J5": 56.0, "J6": 56.0},
+            "open_both": {**common, "J1": place_base, "J2": grasp_height, "J5": 76.0, "J6": 76.0},
+            "lift": {**common, "J1": place_base, "J2": clearance, "J5": 76.0, "J6": 76.0},
         }
         return targets[stage]
 
@@ -610,10 +610,10 @@ class MockController(QObject):
 
     def _seed_demo_points(self) -> None:
         samples = (
-            ("01 复位 / 夹爪张开", {"J1": 0, "J2": 285, "J3": 0, "J4": 0, "J5": 55, "J6": 55}),
-            ("02 夹取 A1-A2", {"J1": 26.6, "J2": 300, "J3": 0, "J4": 0, "J5": 48, "J6": 48}),
-            ("03 大转台转运", {"J1": 153.4, "J2": 330, "J3": 0, "J4": 0, "J5": 48, "J6": 48}),
-            ("04 放置 B1-B2", {"J1": 153.4, "J2": 300, "J3": 0, "J4": 0, "J5": 55, "J6": 55}),
+            ("01 复位 / 夹爪张开", {"J1": 0, "J2": 285, "J3": 0, "J4": 0, "J5": 76, "J6": 76}),
+            ("02 夹取 A1-A2", {"J1": 26.6, "J2": 300, "J3": 0, "J4": 0, "J5": 56, "J6": 56}),
+            ("03 大转台转运", {"J1": 153.4, "J2": 330, "J3": 0, "J4": 0, "J5": 56, "J6": 56}),
+            ("04 放置 B1-B2", {"J1": 153.4, "J2": 300, "J3": 0, "J4": 0, "J5": 76, "J6": 76}),
         )
         for index, (name, joints) in enumerate(samples):
             self.points.append(

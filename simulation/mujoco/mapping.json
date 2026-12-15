@@ -39,24 +39,24 @@
       {
         "joint": "J5_A",
         "scale": 0.0005,
-        "reference_value": 70
+        "reference_value": 76
       },
       {
         "joint": "J5_B",
         "scale": 0.0005,
-        "reference_value": 70
+        "reference_value": 76
       }
     ],
     "J6": [
       {
         "joint": "J6_A",
         "scale": 0.0005,
-        "reference_value": 70
+        "reference_value": 76
       },
       {
         "joint": "J6_B",
         "scale": 0.0005,
-        "reference_value": 70
+        "reference_value": 76
       }
     ]
   }

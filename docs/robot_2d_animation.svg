@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <title>示教再现机器人 2D SVG 动画</title>
+  <desc>中央大转台、电动推杆、水平铝型材横梁、左右小转台与同步升降夹爪的二维矢量动画。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#172a35"/>
+      <stop offset="0.58" stop-color="#0e202a"/>
+      <stop offset="1" stop-color="#09151d"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.55" cy="0.36" r="0.55">
+      <stop offset="0" stop-color="#f59e0b" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#f59e0b" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#233a45"/>
+      <stop offset="0.36" stop-color="#a5b6be"/>
+      <stop offset="0.58" stop-color="#68808b"/>
+      <stop offset="1" stop-color="#182c36"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d5dfe3"/>
+      <stop offset="0.5" stop-color="#aebec5"/>
+      <stop offset="1" stop-color="#6d838e"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1280" height="720" fill="url(#bg)"/>
+  <rect width="1280" height="720" fill="url(#glow)"/>
+
+  <!-- Perspective floor -->
+  <g opacity="0.42">
+    <path d="M 230 720 L 1050 720 L 850 465 L 430 465 Z" fill="#0b1921"/>
+    <g stroke="#607986" stroke-opacity="0.22" stroke-width="1">
+      <path d="M 640 465 L 300 720 M 640 465 L 458 720 M 640 465 L 558 720 M 640 465 L 640 720 M 640 465 L 722 720 M 640 465 L 822 720 M 640 465 L 980 720"/>
+      <path d="M 416 500 H 864 M 360 545 H 920 M 292 606 H 988 M 236 676 H 1044"/>
+    </g>
+  </g>
+
+  <!-- Header -->
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif">
+    <text x="52" y="58" fill="#f7fafb" font-size="24" font-weight="700">示教再现机器人 · 2D SVG 动画</text>
+    <text x="52" y="83" fill="#8499a5" font-size="12">中央大转台  /  电动推杆  /  水平铝型材  /  左右小转台与夹爪</text>
+    <rect x="1055" y="35" width="173" height="30" rx="15" fill="#172f39" stroke="#385461"/>
+    <circle cx="1074" cy="50" r="4" fill="#25c29a"/>
+    <text x="1087" y="54" fill="#dce8ed" font-size="11" font-weight="600">MUJOCO · SYNC</text>
+  </g>
+
+  <!-- Fixed central base and large turntable -->
+  <g id="centralBase" filter="url(#shadow)">
+    <ellipse cx="640" cy="649" rx="218" ry="38" fill="#0a1a22" opacity="0.82"/>
+    <rect x="505" y="605" width="270" height="35" rx="17" fill="url(#metal)" stroke="#718994"/>
+    <ellipse cx="640" cy="602" rx="106" ry="20" fill="#8ea2ac" stroke="#c0ced4"/>
+    <ellipse cx="640" cy="584" rx="90" ry="17" fill="#6c8490" stroke="#aebdc4"/>
+    <ellipse cx="640" cy="568" rx="72" ry="14" fill="#3b5662" stroke="#d0dce1"/>
+
+    <!-- Large turntable rotation ring -->
+    <g id="rotationRing">
+      <ellipse cx="640" cy="588" rx="132" ry="31" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="15 11" opacity="0.9"/>
+      <path d="M 771 586 L 757 574 L 758 595 Z" fill="#f59e0b"/>
+      <animateTransform attributeName="transform" type="rotate" from="0 640 588" to="360 640 588" dur="10s" repeatCount="indefinite"/>
+    </g>
+  </g>
+
+  <!-- Fixed guide rail and motor housing -->
+  <g id="pushrod">
+    <rect x="611" y="327" width="58" height="224" rx="16" fill="url(#metal)" stroke="#8fa3ad"/>
+    <rect x="627" y="350" width="8" height="176" rx="4" fill="#ffffff" opacity="0.12"/>
+    <rect x="682" y="374" width="43" height="155" rx="10" fill="#223a45" stroke="#718995"/>
+    <g stroke="#8ba1ac" stroke-opacity="0.35">
+      <path d="M 689 395 H 718 M 689 414 H 718 M 689 433 H 718 M 689 452 H 718 M 689 471 H 718 M 689 490 H 718"/>
+    </g>
+    <!-- Lift direction indicator -->
+    <g stroke="#f59e0b" stroke-width="2" fill="none">
+      <path d="M 574 533 V 360"/>
+      <path d="M 565 372 L 574 356 L 583 372" fill="#f59e0b" stroke="none"/>
+    </g>
+  </g>
+
+  <!-- Moving assembly: rigid beam and both end effectors rise and fall together -->
+  <g id="liftAssembly">
+    <animateTransform attributeName="transform" type="translate" values="0 22; 0 -18; 0 22" keyTimes="0;0.5;1" dur="4.8s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+
+    <!-- Rigid horizontal aluminium extrusion -->
+    <g filter="url(#shadow)">
+      <rect x="238" y="286" width="804" height="37" rx="14" fill="#09151b"/>
+      <rect x="243" y="289" width="794" height="29" rx="11" fill="url(#beam)" stroke="#d7e1e5"/>
+      <path d="M 263 303 H 1017" stroke="#263d47" stroke-opacity="0.5" stroke-width="5" stroke-linecap="round"/>
+      <g stroke="#263d47" stroke-opacity="0.48" stroke-width="2">
+        <path d="M 294 297 V 310 M 326 297 V 310 M 358 297 V 310 M 390 297 V 310 M 422 297 V 310 M 454 297 V 310 M 486 297 V 310 M 518 297 V 310 M 550 297 V 310 M 582 297 V 310 M 614 297 V 310 M 646 297 V 310 M 678 297 V 310 M 710 297 V 310 M 742 297 V 310 M 774 297 V 310 M 806 297 V 310 M 838 297 V 310 M 870 297 V 310 M 902 297 V 310 M 934 297 V 310 M 966 297 V 310 M 998 297 V 310"/>
+      </g>
+      <!-- Centre clamp -->
+      <rect x="590" y="267" width="100" height="35" rx="8" fill="#4c6774" stroke="#c5d2d8"/>
+      <path d="M 612 300 H 668" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Level indicator -->
+    <g transform="translate(640 260)">
+      <path d="M -18 0 H 18" stroke="#25c29a" stroke-width="2"/>
+      <circle cx="0" cy="0" r="4" fill="#25c29a"/>
+      <text x="25" y="4" fill="#7edfc6" font-size="10" font-family="PingFang SC, sans-serif">横梁保持水平</text>
+    </g>
+
+    <!-- Left end effector -->
+    <g id="leftHead" transform="translate(318 326)">
+      <rect x="-34" y="-4" width="68" height="27" rx="7" fill="#dfe7ea" stroke="#9cafb8"/>
+      <ellipse cx="0" cy="25" rx="31" ry="12" fill="#91a4ae" stroke="#c6d2d8"/>
+      <ellipse cx="0" cy="31" rx="25" ry="10" fill="#4d6874" stroke="#b4c3ca"/>
+      <g id="leftYaw">
+        <path d="M 0 33 L 20 40" stroke="#f5a416" stroke-width="3" stroke-linecap="round"/>
+        <animateTransform attributeName="transform" type="rotate" values="-22 0 34;22 0 34;-22 0 34" dur="3.6s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+      </g>
+      <rect x="-23" y="44" width="46" height="30" rx="7" fill="#405e6b" stroke="#9fb2ba"/>
+      <rect x="-17" y="72" width="34" height="16" rx="5" fill="#1d3540"/>
+      <!-- Synchronized jaws -->
+      <g stroke="#d4e0e4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <g id="leftJawA">
+          <path d="M -15 88 V 111 L -8 123 H 1"/>
+          <animateTransform attributeName="transform" type="translate" values="-5 0;5 0;-5 0" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+        </g>
+        <g id="leftJawB">
+          <path d="M 15 88 V 111 L 8 123 H -1"/>
+          <animateTransform attributeName="transform" type="translate" values="5 0;-5 0;5 0" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+        </g>
+      </g>
+      <g fill="#0a1921" stroke="#f59e0b" stroke-width="1.5">
+        <circle cx="-39" cy="26" r="11"/><text x="-43" y="30" fill="#ffb020" stroke="none" font-size="10" font-weight="700">3</text>
+        <circle cx="38" cy="112" r="11"/><text x="34" y="116" fill="#ffb020" stroke="none" font-size="10" font-weight="700">5</text>
+      </g>
+    </g>
+
+    <!-- Right end effector (mirrors the left and moves with the same beam) -->
+    <g id="rightHead" transform="translate(962 326)">
+      <rect x="-34" y="-4" width="68" height="27" rx="7" fill="#dfe7ea" stroke="#9cafb8"/>
+      <ellipse cx="0" cy="25" rx="31" ry="12" fill="#91a4ae" stroke="#c6d2d8"/>
+      <ellipse cx="0" cy="31" rx="25" ry="10" fill="#4d6874" stroke="#b4c3ca"/>
+      <g id="rightYaw">
+        <path d="M 0 33 L 20 40" stroke="#f5a416" stroke-width="3" stroke-linecap="round"/>
+        <animateTransform attributeName="transform" type="rotate" values="-18 0 34;18 0 34;-18 0 34" dur="4.1s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+      </g>
+      <rect x="-23" y="44" width="46" height="30" rx="7" fill="#405e6b" stroke="#9fb2ba"/>
+      <rect x="-17" y="72" width="34" height="16" rx="5" fill="#1d3540"/>
+      <g stroke="#d4e0e4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <g id="rightJawA">
+          <path d="M -15 88 V 111 L -8 123 H 1"/>
+          <animateTransform attributeName="transform" type="translate" values="-5 0;5 0;-5 0" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+        </g>
+        <g id="rightJawB">
+          <path d="M 15 88 V 111 L 8 123 H -1"/>
+          <animateTransform attributeName="transform" type="translate" values="5 0;-5 0;5 0" dur="3.2s" repeatCount="indefinite" calcMode="spline" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+        </g>
+      </g>
+      <g fill="#0a1921" stroke="#f59e0b" stroke-width="1.5">
+        <circle cx="39" cy="26" r="11"/><text x="35" y="30" fill="#ffb020" stroke="none" font-size="10" font-weight="700">4</text>
+        <circle cx="-38" cy="112" r="11"/><text x="-42" y="116" fill="#ffb020" stroke="none" font-size="10" font-weight="700">6</text>
+      </g>
+    </g>
+  </g>
+
+  <!-- Axis badges on shared base and lift -->
+  <g font-family="PingFang SC, sans-serif" font-weight="700" font-size="10">
+    <circle cx="640" cy="568" r="14" fill="#f59e0b" stroke="#172832" stroke-width="2"/>
+    <text x="634" y="572" fill="#132028">1</text>
+    <circle cx="705" cy="362" r="14" fill="#f59e0b" stroke="#172832" stroke-width="2"/>
+    <text x="699" y="366" fill="#132028">2</text>
+  </g>
+
+  <!-- Bottom information cards -->
+  <g font-family="PingFang SC, sans-serif">
+    <rect x="52" y="642" width="322" height="42" rx="10" fill="#0b1a22" stroke="#2b424e"/>
+    <text x="72" y="668" fill="#91a6b1" font-size="11">左右夹爪随推杆同步升降 · 横梁无倾斜自由度</text>
+
+    <rect x="924" y="642" width="304" height="42" rx="10" fill="#0b1a22" stroke="#2b424e"/>
+    <text x="944" y="668" fill="#91a6b1" font-size="11">J5 / J6 行程：56–76 mm · 作业面 400×700 mm</text>
+  </g>
+</svg>

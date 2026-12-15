@@ -9,9 +9,9 @@ from robodk.robolink import ITEM_TYPE_FRAME, ITEM_TYPE_ROBOT, RUNMODE_SIMULATE, 
 from robodk.robomath import rotz, transl
 
 ROOT = Path(__file__).resolve().parents[1]
-HOME = (0, 0, 0, 0, 70, 70)
-LIMITS = ((-135, 135), (0, 100), (0, 180), (0, 180), (50, 70), (50, 70))
-MIXED = (37, 60, 128, 42, 50, 55)
+HOME = (0, 0, 0, 0, 76, 76)
+LIMITS = ((-135, 135), (0, 100), (0, 180), (0, 180), (56, 76), (56, 76))
+MIXED = (37, 60, 128, 42, 56, 62)
 
 
 def require(condition, message):
@@ -22,12 +22,12 @@ def require(condition, message):
 def cases():
     yield HOME
     for i, values in enumerate(((5, -5, -135, 135), (5, 100), (5, 90, 180),
-                                (5, 90, 180), (65, 55, 50), (65, 55, 50))):
+                                (5, 90, 180), (70, 65, 56), (70, 65, 56))):
         for value in values:
             yield HOME[:i] + (value,) + HOME[i + 1:]
         yield HOME
     yield MIXED
-    yield (-135, 100, 180, 180, 50, 50)
+    yield (-135, 100, 180, 180, 56, 56)
     yield HOME
 
 

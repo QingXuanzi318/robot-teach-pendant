@@ -15,7 +15,7 @@ Base → J1_Turn → J2_Lift → Crossbeam
 | J1_Turn | −135°～135° | 0° | 从上往下看，底板固定，上部逆时针转动 |
 | J2_Lift | 0～100 mm | 0 mm | 沿 +Z 同时抬升横梁和两端 |
 | J3_Wrist_L / J4_Wrist_R | 0°～180° | 0° | 各绕本侧腕轴逆时针转动 |
-| J5_Grip_L / J6_Grip_R | 50～70 mm | 70 mm | 本侧两指沿工具 ±X 各张开变化量的一半 |
+| J5_Grip_L / J6_Grip_R | 56～76 mm | 76 mm | 本侧两指沿工具 ±X 各张开变化量的一半 |
 
 [清单](station_manifest.json) 采用 V1 的 `mechanism_joint`。按名称查找六个独立机构，每个只读写第 0 个关节，数值与表中单位一致。仅用于仿真。
 

@@ -26,7 +26,7 @@ def test_station_parameters_in_fake_and_program_validation(tmp_path):
     manifest=load_manifest(PATH,for_real=True);a=FakeAdapter(manifest);a.connect()
     try:
         assert a.get_state().axis_values=={n:c.home_value for n,c in manifest.axes.items()}
-        assert a.get_state().axis_values['J5']==70
+        assert a.get_state().axis_values['J5']==76
         for n,c in manifest.axes.items():a.set_axis(n,c.min_value);a.set_axis(n,c.max_value)
         before=a.get_state()
         for n,value in [('J2',285),('J3',-30),('J5',48)]:

@@ -110,10 +110,10 @@ def test_member_a_manifest_fake_ui(app):
         w.show();wait(app,c.is_connected);wait(app,lambda:'Station参数' in w.source_label.text())
         assert w.joint_panel.rows['J2'].spin.maximum()==100
         assert w.joint_panel.rows['J3'].spin.minimum()==0
-        assert w.joint_panel.rows['J5'].spin.minimum()==50
-        assert w.joint_panel.rows['J5'].spin.value()==70
-        b.set_joint('J5',55);wait(app,lambda:c.get_state().axis_values['J5']==55)
-        b.home_all();wait(app,lambda:c.get_state().axis_values['J5']==70)
+        assert w.joint_panel.rows['J5'].spin.minimum()==56
+        assert w.joint_panel.rows['J5'].spin.value()==76
+        b.set_joint('J5',60);wait(app,lambda:c.get_state().axis_values['J5']==60)
+        b.home_all();wait(app,lambda:c.get_state().axis_values['J5']==76)
         assert not b.tcp['available']
     finally:w.close();b.close()
 

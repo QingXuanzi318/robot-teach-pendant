@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QFont, QFontDatabase
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QFileDialog,
-    QGridLayout,
+    QFrame,
     QHBoxLayout,
     QHeaderView,
     QInputDialog,
@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 )
 
 from .mock_controller import JOINT_NAMES, MockController
-from .widgets import Card, PillLabel, hline
+from .widgets import Card, PillLabel
 
 
 class TeachPanel(Card):
@@ -33,23 +33,20 @@ class TeachPanel(Card):
         self.controller = controller
         self.programs_dir = programs_dir
         self._points: list[dict] = []
-        self.setMinimumHeight(220)
+        self.setMinimumHeight(226)
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(16, 11, 16, 12)
+        root.setContentsMargins(16, 10, 16, 10)
         root.setSpacing(7)
 
         header = QHBoxLayout()
         header.setSpacing(8)
-        title_box = QVBoxLayout()
-        title_box.setSpacing(0)
         title = QLabel("示教点与轨迹")
         title.setObjectName("cardTitle")
-        subtitle = QLabel("记录关节位姿 · 排序播放 · 保存为 JSON 程序")
+        header.addWidget(title)
+        subtitle = QLabel("记录当前六轴位姿，按顺序播放或保存为 JSON 程序")
         subtitle.setObjectName("cardSubtitle")
-        title_box.addWidget(title)
-        title_box.addWidget(subtitle)
-        header.addLayout(title_box)
+        header.addWidget(subtitle)
         header.addStretch(1)
         self.count_pill = PillLabel("0 POINTS", "accent")
         header.addWidget(self.count_pill)
@@ -57,9 +54,71 @@ class TeachPanel(Card):
         header.addWidget(self.data_source)
         root.addLayout(header)
 
-        body = QHBoxLayout()
-        body.setSpacing(12)
-        root.addLayout(body, 1)
+        toolbar = QFrame()
+        toolbar.setObjectName("teachToolbar")
+        toolbar_layout = QHBoxLayout(toolbar)
+        toolbar_layout.setContentsMargins(9, 5, 9, 5)
+        toolbar_layout.setSpacing(6)
+
+        teach_label = QLabel("示教点")
+        teach_label.setObjectName("toolbarGroupLabel")
+        toolbar_layout.addWidget(teach_label)
+
+        self.record_btn = QPushButton("＋ 记录")
+        self.record_btn.setObjectName("primaryButton")
+        self.record_btn.setToolTip("记录当前六个关节位置（Ctrl+R）")
+        self.record_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.record_btn)
+
+        self.rename_btn = QPushButton("重命名")
+        self.rename_btn.setObjectName("secondaryButton")
+        self.rename_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.rename_btn)
+
+        self.delete_btn = QPushButton("删除")
+        self.delete_btn.setObjectName("tableDangerButton")
+        self.delete_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.delete_btn)
+
+        self.clear_btn = QPushButton("清空")
+        self.clear_btn.setObjectName("tableDangerButton")
+        self.clear_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.clear_btn)
+
+        sep = QFrame()
+        sep.setObjectName("toolbarSeparator")
+        sep.setFixedSize(1, 20)
+        toolbar_layout.addSpacing(2)
+        toolbar_layout.addWidget(sep)
+        toolbar_layout.addSpacing(2)
+
+        play_label = QLabel("轨迹")
+        play_label.setObjectName("toolbarGroupLabel")
+        toolbar_layout.addWidget(play_label)
+
+        self.play_btn = QPushButton("▶  播放")
+        self.play_btn.setObjectName("playButton")
+        self.play_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.play_btn)
+        self.pause_btn = QPushButton("暂停")
+        self.pause_btn.setObjectName("secondaryButton")
+        self.pause_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.pause_btn)
+        self.stop_btn = QPushButton("停止")
+        self.stop_btn.setObjectName("secondaryButton")
+        self.stop_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.stop_btn)
+
+        toolbar_layout.addStretch(1)
+        self.save_btn = QPushButton("保存程序")
+        self.save_btn.setObjectName("subtleButton")
+        self.save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.save_btn)
+        self.load_btn = QPushButton("加载程序")
+        self.load_btn.setObjectName("subtleButton")
+        self.load_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        toolbar_layout.addWidget(self.load_btn)
+        root.addWidget(toolbar)
 
         self.table = QTableWidget(0, 5)
         self.table.setObjectName("teachTable")
@@ -72,83 +131,34 @@ class TeachPanel(Card):
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.table.setWordWrap(False)
+        self.table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         header_view = self.table.horizontalHeader()
         header_view.setHighlightSections(False)
         header_view.setSectionResizeMode(0, QHeaderView.ResizeMode.Fixed)
-        header_view.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header_view.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         header_view.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         header_view.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
         header_view.setSectionResizeMode(4, QHeaderView.ResizeMode.Fixed)
         self.table.setColumnWidth(0, 48)
-        self.table.setColumnWidth(4, 76)
-        self.table.verticalHeader().setDefaultSectionSize(32)
-        body.addWidget(self.table, 1)
+        self.table.setColumnWidth(4, 74)
+        self.table.verticalHeader().setDefaultSectionSize(31)
+        root.addWidget(self.table, 1)
 
-        controls = QWidget()
-        controls.setObjectName("teachControls")
-        controls.setFixedWidth(366)
-        grid = QGridLayout(controls)
-        grid.setContentsMargins(0, 0, 0, 0)
-        grid.setHorizontalSpacing(7)
-        grid.setVerticalSpacing(6)
-
-        self.record_btn = QPushButton("＋  记录当前点")
-        self.record_btn.setObjectName("primaryButton")
-        self.record_btn.setToolTip("记录当前六个关节位置（Ctrl+R）")
-        self.record_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.record_btn, 0, 0, 1, 2)
-        self.rename_btn = QPushButton("重命名")
-        self.rename_btn.setObjectName("secondaryButton")
-        self.rename_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.rename_btn, 0, 2)
-        self.delete_btn = QPushButton("删除")
-        self.delete_btn.setObjectName("tableDangerButton")
-        self.delete_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.delete_btn, 1, 2)
-
-        self.play_btn = QPushButton("▶  播放轨迹")
-        self.play_btn.setObjectName("playButton")
-        self.play_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.play_btn, 1, 0, 1, 2)
-        self.pause_btn = QPushButton("暂停")
-        self.pause_btn.setObjectName("secondaryButton")
-        self.pause_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.pause_btn, 2, 0)
-        self.stop_btn = QPushButton("停止")
-        self.stop_btn.setObjectName("secondaryButton")
-        self.stop_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.stop_btn, 2, 1)
-        self.clear_btn = QPushButton("清空")
-        self.clear_btn.setObjectName("tableDangerButton")
-        self.clear_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.clear_btn, 2, 2)
-
-        self.save_btn = QPushButton("保存程序")
-        self.save_btn.setObjectName("subtleButton")
-        self.save_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.save_btn, 3, 0)
-        self.load_btn = QPushButton("加载程序")
-        self.load_btn.setObjectName("subtleButton")
-        self.load_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        grid.addWidget(self.load_btn, 3, 1, 1, 2)
-
-        progress_row = QHBoxLayout()
-        progress_row.setSpacing(8)
+        footer = QHBoxLayout()
+        footer.setSpacing(8)
         self.progress = QProgressBar()
         self.progress.setObjectName("teachProgress")
         self.progress.setRange(0, 1)
         self.progress.setValue(0)
         self.progress.setTextVisible(False)
         self.progress.setFixedHeight(6)
-        progress_row.addWidget(self.progress, 1)
+        footer.addWidget(self.progress, 1)
         self.playback_label = QLabel("待机")
         self.playback_label.setObjectName("playbackLabel")
-        self.playback_label.setFixedWidth(58)
+        self.playback_label.setFixedWidth(64)
         self.playback_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        progress_row.addWidget(self.playback_label)
-        grid.addLayout(progress_row, 4, 0, 1, 3)
-        grid.setRowStretch(5, 1)
-        body.addWidget(controls)
+        footer.addWidget(self.playback_label)
+        root.addLayout(footer)
 
         self.record_btn.clicked.connect(self._record_point)
         self.rename_btn.clicked.connect(self._rename_point)
@@ -227,7 +237,7 @@ class TeachPanel(Card):
             QMessageBox.information(self, "保存程序", "当前没有可保存的示教点。")
             return
         self.programs_dir.mkdir(parents=True, exist_ok=True)
-        default_path = self.programs_dir / "welding_pick_place.json"
+        default_path = self.programs_dir / "demo_program.json"
         path, _ = QFileDialog.getSaveFileName(self, "保存示教程序", str(default_path), "JSON 程序 (*.json)")
         if not path:
             return
@@ -280,7 +290,7 @@ class TeachPanel(Card):
                 else:
                     item.setForeground(QColor("#263640"))
                 self.table.setItem(row, col, item)
-            self.table.setRowHeight(row, 32)
+            self.table.setRowHeight(row, 31)
         self.count_pill.setText(f"{len(points)} POINTS")
         self.progress.setRange(0, max(1, len(points)))
         self.progress.setValue(0)
@@ -300,7 +310,7 @@ class TeachPanel(Card):
         self.play_btn.setEnabled(has_points and state != "playing")
         self.pause_btn.setEnabled(state == "playing")
         self.stop_btn.setEnabled(state in {"playing", "paused"})
-        self.play_btn.setText("继续播放" if state == "paused" else "▶  播放轨迹")
+        self.play_btn.setText("继续播放" if state == "paused" else "▶  播放")
         self.record_btn.setEnabled(state != "playing")
         self.rename_btn.setEnabled(has_points)
         self.delete_btn.setEnabled(has_points)

@@ -112,7 +112,8 @@ def main() -> int:
                 print(f"Failed to save screenshot: {target}", file=sys.stderr)
             else:
                 print(target)
-            app.quit()
+            window.close()
+            app.exit(0)
 
         QTimer.singleShot(1800 if args.mode == "mujoco" else 700, capture)
     return app.exec()

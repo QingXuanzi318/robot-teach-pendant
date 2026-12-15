@@ -11,7 +11,7 @@ def adapter():
 
 def test_home_tcp_and_limits(adapter):
     s=adapter.get_state()
-    assert s.axis_values['J5']==70
+    assert s.axis_values['J5']==76
     assert s.left_tcp_pose.x==pytest.approx(-398.38481605)
     assert s.left_tcp_pose.z==pytest.approx(155)
     assert s.left_tcp_pose.rz==pytest.approx(45)
@@ -37,9 +37,9 @@ def test_shared_and_branch_motion(adapter):
 
 @pytest.mark.parametrize('axis',['J5','J6'])
 def test_symmetric_jaws(adapter,axis):
-    adapter.set_axis(axis,50)
+    adapter.set_axis(axis,56)
     for address,t in adapter._addresses[axis]:assert adapter._data.qpos[address]==pytest.approx(-.01)
-    assert adapter.get_state().axis_values[axis]==50
+    assert adapter.get_state().axis_values[axis]==56
     adapter.home()
     for address,t in adapter._addresses[axis]:assert adapter._data.qpos[address]==0
 
