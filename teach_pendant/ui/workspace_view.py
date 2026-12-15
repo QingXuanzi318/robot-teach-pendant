@@ -9,7 +9,7 @@ from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPainterPath
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QProgressBar, QPushButton, QVBoxLayout, QWidget
 
 from .mock_controller import WORKSPACE_SPEC, MockController
-from .widgets import ORANGE, PillLabel
+from .widgets import ORANGE
 
 
 class WorkspaceMap(QWidget):
@@ -50,7 +50,7 @@ class WorkspaceMap(QWidget):
         glow.setColorAt(1, QColor(245, 158, 11, 0))
         p.fillRect(self.rect(), glow)
 
-        available_w = self.width() - 110
+        available_w = self.width() - 200
         available_h = self.height() - 62
         map_w = min(available_w, available_h * 1.75)
         map_h = map_w / 1.75
@@ -266,38 +266,18 @@ class WorkspacePanel(QWidget):
 
         footer = QFrame()
         footer.setObjectName("workspaceFooter")
-        footer.setFixedHeight(88)
-        footer_layout = QVBoxLayout(footer)
-        footer_layout.setContentsMargins(14, 6, 14, 7)
-        footer_layout.setSpacing(5)
+        footer.setFixedHeight(62)
+        footer_layout = QHBoxLayout(footer)
+        footer_layout.setContentsMargins(14, 8, 14, 8)
+        footer_layout.setSpacing(9)
 
-        self.step_labels: list[QLabel] = []
-        step_row = QHBoxLayout()
-        step_row.setSpacing(5)
-        step_row.setContentsMargins(0, 0, 0, 0)
-        for index, text in enumerate(("复位", "夹 A1–A2", "放 B1–B2", "夹 A3–A4", "放 B3–B4", "夹 A5", "放 B5")):
-            label = QLabel(f"{index + 1}  {text}")
-            label.setObjectName("taskStep")
-            label.setProperty("state", "idle")
-            label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            step_row.addWidget(label, 1)
-            self.step_labels.append(label)
-        self.back3d_btn = QPushButton("← 返回 3D")
-        self.back3d_btn.setObjectName("workspaceBackButton")
-        self.back3d_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.back3d_btn.setToolTip("返回 MuJoCo 3D 机构视图")
-        step_row.addSpacing(4)
-        step_row.addWidget(self.back3d_btn)
-        footer_layout.addLayout(step_row)
-
-        bottom_row = QHBoxLayout()
-        bottom_row.setSpacing(10)
-        footer_layout.addLayout(bottom_row)
-        self.status_label = QLabel("待搬运 5 件 · 左取右放")
+        self.status_label = QLabel("物料就绪")
         self.status_label.setObjectName("workspaceStatus")
-        bottom_row.addWidget(self.status_label)
-        bottom_row.addWidget(PillLabel("Ø50×H80 · PITCH 100 mm", "neutral"))
-        bottom_row.addStretch(1)
+        footer_layout.addWidget(self.status_label)
+        self.step_label = QLabel("准备就绪")
+        self.step_label.setObjectName("workspaceStep")
+        footer_layout.addWidget(self.step_label)
+        footer_layout.addStretch(1)
 
         self.progress = QProgressBar()
         self.progress.setObjectName("taskProgress")
@@ -305,21 +285,25 @@ class WorkspacePanel(QWidget):
         self.progress.setValue(0)
         self.progress.setTextVisible(False)
         self.progress.setFixedSize(112, 6)
-        bottom_row.addWidget(self.progress)
+        footer_layout.addWidget(self.progress)
         self.progress_label = QLabel("0 / 5")
         self.progress_label.setObjectName("workspaceProgressText")
         self.progress_label.setFixedWidth(38)
         self.progress_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-        bottom_row.addWidget(self.progress_label)
+        footer_layout.addWidget(self.progress_label)
 
-        self.reset_btn = QPushButton("复位物料")
+        self.back3d_btn = QPushButton("返回 3D")
+        self.back3d_btn.setObjectName("workspaceBackButton")
+        self.back3d_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        footer_layout.addWidget(self.back3d_btn)
+        self.reset_btn = QPushButton("复位")
         self.reset_btn.setObjectName("workspaceGhostButton")
         self.reset_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        bottom_row.addWidget(self.reset_btn)
-        self.start_btn = QPushButton("▶  开始 5 件搬运")
+        footer_layout.addWidget(self.reset_btn)
+        self.start_btn = QPushButton("▶  开始搬运")
         self.start_btn.setObjectName("workspaceButton")
         self.start_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        bottom_row.addWidget(self.start_btn)
+        footer_layout.addWidget(self.start_btn)
         root.addWidget(footer)
 
         self.start_btn.clicked.connect(lambda: controller.start_material_task())
@@ -340,33 +324,24 @@ class WorkspacePanel(QWidget):
         self.progress.setRange(0, len(materials))
         self.progress.setValue(completed)
         self.progress_label.setText(f"{completed} / {len(materials)}")
-        pending = sum(1 for material in materials if material["state"] == "pending")
         if self.controller.material_task_state != "running":
-            self.status_label.setText(f"待搬运 {pending} 件 · 左取右放 · 轴对称")
+            self.status_label.setText("搬运完成" if completed == len(materials) else "物料就绪")
 
     def _task_state_changed(self, state: str, active_material_ids: list) -> None:
         if state == "running":
-            active_names = [
-                f"A{int(material['index']) + 1}"
-                for material in self.controller.materials
-                if material["id"] in active_material_ids
-            ]
-            name = "+".join(active_names) if active_names else "--"
-            self.status_label.setText(f"自动搬运中 · 当前组 {name}")
-            self.start_btn.setText("搬运进行中…")
+            self.status_label.setText("自动搬运中")
+            self.start_btn.setText("运行中…")
             self.start_btn.setEnabled(False)
-            self.reset_btn.setEnabled(True)
         else:
             completed = sum(1 for material in self.controller.materials if material["state"] == "placed")
             if completed == len(self.controller.materials):
-                self.status_label.setText("5 件物料搬运完成 · 对称放料到位")
+                self.status_label.setText("搬运完成")
                 self.start_btn.setText("再次搬运")
             else:
-                pending = sum(1 for material in self.controller.materials if material["state"] == "pending")
-                self.status_label.setText(f"待搬运 {pending} 件 · 左取右放 · 轴对称")
-                self.start_btn.setText("▶  开始 5 件搬运")
+                self.status_label.setText("物料就绪")
+                self.start_btn.setText("▶  开始搬运")
             self.start_btn.setEnabled(True)
-            self.reset_btn.setEnabled(True)
+        self.reset_btn.setEnabled(True)
 
     def _progress_changed(self, completed: int, total: int) -> None:
         self.progress.setRange(0, max(1, total))
@@ -374,8 +349,9 @@ class WorkspacePanel(QWidget):
         self.progress_label.setText(f"{completed} / {total}")
 
     def _step_changed(self, index: int, text: str) -> None:
-        for position, label in enumerate(self.step_labels):
-            state = "done" if position < index else ("active" if position == index else "idle")
-            label.setProperty("state", state)
-            label.style().unpolish(label)
-            label.style().polish(label)
+        if index <= 0:
+            self.step_label.setText("准备就绪")
+        elif index >= 7:
+            self.step_label.setText("全部完成")
+        else:
+            self.step_label.setText(f"{index + 1}/7  {text}")

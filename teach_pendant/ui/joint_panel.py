@@ -17,7 +17,7 @@ from PySide6.QtWidgets import (
 )
 
 from .mock_controller import JOINT_SPECS, MockController
-from .widgets import Card, PillLabel, hline
+from .widgets import Card, hline
 
 
 class JointRow(QFrame):
@@ -31,11 +31,11 @@ class JointRow(QFrame):
         self._syncing = False
         self.setObjectName("jointRow")
         self.setProperty("focused", False)
-        self.setFixedHeight(59)
+        self.setFixedHeight(50)
 
         root = QVBoxLayout(self)
-        root.setContentsMargins(3, 4, 3, 3)
-        root.setSpacing(1)
+        root.setContentsMargins(3, 2, 3, 2)
+        root.setSpacing(2)
 
         top = QHBoxLayout()
         top.setContentsMargins(0, 0, 0, 0)
@@ -45,13 +45,7 @@ class JointRow(QFrame):
         self.axis_label.setCursor(Qt.CursorShape.PointingHandCursor)
         self.axis_label.mousePressEvent = self._focus_from_label  # type: ignore[method-assign]
         top.addWidget(self.axis_label)
-        self.range_label = QLabel(f'{spec["min"]:g} — {spec["max"]:g} {spec["unit"]}')
-        self.range_label.setObjectName("rangeLabel")
-        top.addWidget(self.range_label)
         top.addStretch(1)
-        scope = PillLabel(spec["scope"], spec["scope_key"])
-        scope.setObjectName("scopePill")
-        top.addWidget(scope)
         root.addLayout(top)
 
         bottom = QHBoxLayout()
@@ -148,25 +142,19 @@ class JointPanel(Card):
 
         header = QHBoxLayout()
         header.setSpacing(8)
-        title_box = QVBoxLayout()
-        title_box.setSpacing(1)
-        title = QLabel("关节控制")
+        title = QLabel("六轴控制")
         title.setObjectName("cardTitle")
-        subtitle = QLabel("实时位置 · 点动 · 限位保护")
-        subtitle.setObjectName("cardSubtitle")
-        title_box.addWidget(title)
-        title_box.addWidget(subtitle)
-        header.addLayout(title_box)
+        header.addWidget(title)
         header.addStretch(1)
-        header.addWidget(PillLabel("6 AXES", "accent"))
         root.addLayout(header)
-        root.addSpacing(9)
+        root.addSpacing(8)
 
         for spec in getattr(controller, "joint_specs", JOINT_SPECS):
             row = JointRow(spec, controller)
             row.focused.connect(self._row_focused)
             self.rows[spec["name"]] = row
             root.addWidget(row)
+        root.addStretch(1)
         root.addSpacing(6)
         root.addWidget(hline())
         root.addSpacing(7)
@@ -191,9 +179,6 @@ class JointPanel(Card):
 
         actions = QHBoxLayout()
         actions.setSpacing(8)
-        mode = PillLabel("手动模式  ·  增量 1.0", "neutral")
-        mode.setObjectName("modePill")
-        actions.addWidget(mode)
         actions.addStretch(1)
         self.home_btn = QPushButton("回零")
         self.home_btn.setObjectName("secondaryButton")

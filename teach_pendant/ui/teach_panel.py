@@ -41,12 +41,9 @@ class TeachPanel(Card):
 
         header = QHBoxLayout()
         header.setSpacing(8)
-        title = QLabel("示教点与轨迹")
+        title = QLabel("自动运行程序")
         title.setObjectName("cardTitle")
         header.addWidget(title)
-        subtitle = QLabel("记录当前六轴位姿，按顺序播放或保存为 JSON 程序")
-        subtitle.setObjectName("cardSubtitle")
-        header.addWidget(subtitle)
         header.addStretch(1)
         self.count_pill = PillLabel("0 POINTS", "accent")
         header.addWidget(self.count_pill)
@@ -60,11 +57,7 @@ class TeachPanel(Card):
         toolbar_layout.setContentsMargins(9, 5, 9, 5)
         toolbar_layout.setSpacing(6)
 
-        teach_label = QLabel("示教点")
-        teach_label.setObjectName("toolbarGroupLabel")
-        toolbar_layout.addWidget(teach_label)
-
-        self.record_btn = QPushButton("＋ 记录")
+        self.record_btn = QPushButton("＋ 记录步骤")
         self.record_btn.setObjectName("primaryButton")
         self.record_btn.setToolTip("记录当前六个关节位置（Ctrl+R）")
         self.record_btn.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -92,11 +85,7 @@ class TeachPanel(Card):
         toolbar_layout.addWidget(sep)
         toolbar_layout.addSpacing(2)
 
-        play_label = QLabel("轨迹")
-        play_label.setObjectName("toolbarGroupLabel")
-        toolbar_layout.addWidget(play_label)
-
-        self.play_btn = QPushButton("▶  播放")
+        self.play_btn = QPushButton("▶  运行程序")
         self.play_btn.setObjectName("playButton")
         self.play_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         toolbar_layout.addWidget(self.play_btn)
@@ -122,7 +111,7 @@ class TeachPanel(Card):
 
         self.table = QTableWidget(0, 5)
         self.table.setObjectName("teachTable")
-        self.table.setHorizontalHeaderLabels(["序号", "示教点名称", "六轴快照", "记录时间", "状态"])
+        self.table.setHorizontalHeaderLabels(["序号", "程序步骤", "六轴位置", "记录时间", "状态"])
         self.table.verticalHeader().setVisible(False)
         self.table.setShowGrid(False)
         self.table.setAlternatingRowColors(True)
@@ -301,7 +290,7 @@ class TeachPanel(Card):
         if state == "idle" and self.controller.playback_state == "idle":
             self.playback_label.setText("待机")
         elif state == "playing":
-            self.playback_label.setText("播放中")
+            self.playback_label.setText("运行中")
         elif state == "paused":
             self.playback_label.setText("已暂停")
 
@@ -310,7 +299,7 @@ class TeachPanel(Card):
         self.play_btn.setEnabled(has_points and state != "playing")
         self.pause_btn.setEnabled(state == "playing")
         self.stop_btn.setEnabled(state in {"playing", "paused"})
-        self.play_btn.setText("继续播放" if state == "paused" else "▶  播放")
+        self.play_btn.setText("继续运行" if state == "paused" else "▶  运行程序")
         self.record_btn.setEnabled(state != "playing")
         self.rename_btn.setEnabled(has_points)
         self.delete_btn.setEnabled(has_points)

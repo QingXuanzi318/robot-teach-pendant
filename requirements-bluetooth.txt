@@ -1,0 +1,4 @@
+# Reserved for the real robot Bluetooth transport.
+# BLE transport example:    bleak>=0.22
+# Classic SPP example:      pyserial>=3.5
+# No runtime dependency is installed until a transport implementation is added.

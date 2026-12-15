@@ -96,3 +96,8 @@ RoboDKAdapter 延迟导入可选 API，强制 RUNMODE_SIMULATE，每次运动再
 ## MuJoCo 替代仿真路线
 
 当前新增 MuJoCoAdapter（延迟导入可选依赖）和 A 的 STEP 转换得到的 MJCF/OBJ。使用 `python main.py --mode mujoco`，数据源明确为 MuJoCo，仍由单 worker 统一控制。三维窗口和完整示教再现已实际运行。模型参数和测试边界详见 simulation/mujoco/README.md，运行依赖 requirements-mujoco.txt，CAD 转换工具单独列于 requirements-model-tools.txt。旧 RoboDK 验收记录保留，但当前许可受限，不作为当前推荐路线。
+
+
+## 真实机器人蓝牙连接预留
+
+新增 `backend/adapters/bluetooth_adapter.py`，提供 `BluetoothConfig`、`BluetoothTransport` 协议和 `BluetoothAdapter` 骨架。未注入实际传输层时会明确返回“接口已预留”，不会伪装连接成功。BLE 可接 `bleak`，经典蓝牙 SPP 可接 `pyserial`；依赖占位见 `requirements-bluetooth.txt`，协议见 `docs/contracts/BLUETOOTH_INTERFACE.md`。

@@ -58,6 +58,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="示教再现机器人上位机 UI")
     parser.add_argument("--screenshot", type=Path, help="渲染窗口截图后退出，供文档/验收使用")
     parser.add_argument("--view", choices=("robot", "workspace"), default="robot", help="启动时显示的视图")
+    parser.add_argument("--run-mode", choices=("manual", "program"), default="manual", help="启动时的运行模式")
     parser.add_argument("--mode", choices=("mock", "fake", "robodk", "mujoco"), default="mock")
     parser.add_argument("--manifest", type=Path, help="Fake 模式配置；可使用成员 A 的 Station Manifest，仅模拟逻辑状态")
     return parser.parse_args()
@@ -100,6 +101,7 @@ def main() -> int:
     if bridge is not None: app.aboutToQuit.connect(bridge.close)
     if args.view == "workspace":
         window._set_view_page(1, show_toast=False)
+    window._set_run_mode(args.run_mode, show_toast=False)
     window.show()
 
     if args.screenshot:

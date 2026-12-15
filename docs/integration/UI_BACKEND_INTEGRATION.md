@@ -94,3 +94,10 @@ Windows Python 3.11.9 + PySide6 6.9.3；沿用 main.py 中文目录 Qt 平台插
 这仍是 FakeAdapter 内存模拟，顶部明确显示“Station参数 · 非RoboDK连接”。轴范围、单位、home 直接来自 A 的配置，不修改 A 的模型/Manifest。J1=-135～135 deg，J2=0～100 mm，J3/J4=0～180 deg，J5/J6=56～76 mm、home=76。ui_demo_manifest 的夹爪范围已同步为 56～76 mm；J2=285、J3负角、夹爪48等旧示教值不适用于 A 的模型，导入时明确拒绝，不截断、不自动映射。
 
 A 的两个 TCP Frame 名称不能让 FakeAdapter计算坐标，因此仍显示 N/A（simulation_pose_unavailable）。Station 文件按 Manifest 所在目录解释为 robot_station.rdk。已添加交付文件存在性、Schema/运行时配置、六轴边界/home、旧程序超限拒绝及 Qt 范围/home 联调测试。下一步需开发真实 RoboDKAdapter，连接本机 RoboDK 仿真会话，读取机制关节和 TCP，并验证模型层级；本次未执行真实 RoboDK 控制。A 文档中的机械参数及自测结论是其交付说明，不等同于本机复验通过。
+
+## 手动 / 程序自动与蓝牙预留（UI 精简）
+
+- 顶部“手动运行 / 程序自动”切换实际控制 `TeachPanel` 显示：手动模式直接操作六轴和作业地图；程序自动模式记录并运行程序步骤。
+- `--run-mode manual|program` 可用于启动时指定模式。
+- 顶部“蓝牙连接”打开预留配置对话框，界面仅保存连接参数，不会伪造设备已连接。
+- 后端适配器骨架位于 `backend/adapters/bluetooth_adapter.py`，实际 BLE/SPP 库由后续 `BluetoothTransport` 实现，协议见 `docs/contracts/BLUETOOTH_INTERFACE.md`。

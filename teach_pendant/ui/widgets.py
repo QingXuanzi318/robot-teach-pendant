@@ -648,16 +648,6 @@ class RobotView(QWidget):
         p.setPen(QColor("#3A8DDE"))
         p.drawText(QRectF(ox - 30, oy + 13, 12, 14), "Y")
 
-        # Hint.
-        hint = "铝型材横梁保持水平 · 左右夹爪同步升降 · 点击轴号定位"
-        p.setFont(QFont("PingFang SC", 8))
-        fm = QFontMetrics(p.font())
-        tw = fm.horizontalAdvance(hint) + 28
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(6, 17, 23, 150))
-        p.drawRoundedRect(QRectF((w - tw) / 2, h - 39, tw, 24), 7, 7)
-        p.setPen(QColor("#A6B7C0"))
-        p.drawText(QRectF((w - tw) / 2, h - 39, tw, 24), Qt.AlignmentFlag.AlignCenter, hint)
         p.restore()
 
 

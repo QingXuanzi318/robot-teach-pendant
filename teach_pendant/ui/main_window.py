@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .connection_dialog import BluetoothDialog
 from .joint_panel import JointPanel
 from .mock_controller import MockController
 from .tcp_panel import TCPPanel
@@ -85,6 +86,44 @@ QLabel#timeLabel {
     font-size: 11px;
 }
 QFrame#topDivider { background: #263C48; min-width: 1px; max-width: 1px; }
+QFrame#modeSwitch {
+    background: #192D37;
+    border: 1px solid #304854;
+    border-radius: 9px;
+}
+QToolButton#modeSwitchButton {
+    min-height: 28px;
+    padding: 0 13px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #A8BAC3;
+    font-size: 10px;
+    font-weight: 700;
+}
+QToolButton#modeSwitchButton:hover { background: #243B47; color: #FFFFFF; }
+QToolButton#modeSwitchButton:checked { background: #F59E0B; color: #17262E; }
+QToolButton#connectionButton {
+    min-height: 28px;
+    padding: 0 11px;
+    border: 1px solid #365360;
+    border-radius: 7px;
+    background: #172C36;
+    color: #D7E4E9;
+    font-size: 10px;
+    font-weight: 700;
+}
+QToolButton#connectionButton:hover { background: #213E4B; border-color: #52717E; color: #FFFFFF; }
+QLineEdit, QComboBox, QSpinBox {
+    min-height: 30px;
+    border: 1px solid #D8E2E7;
+    border-radius: 7px;
+    background: #FFFFFF;
+    color: #263943;
+    padding: 0 8px;
+    font-size: 11px;
+}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus { border-color: #E59A17; }
 QFrame#sideBar {
     background: #14242E;
     border: none;
@@ -123,14 +162,14 @@ QLabel#controlLabel {
     font-weight: 700;
 }
 QToolButton#viewTabButton {
-    min-height: 28px;
-    min-width: 64px;
-    padding: 0 12px;
+    min-height: 30px;
+    min-width: 68px;
+    padding: 0 13px;
     border: 1px solid #DCE5EA;
-    border-radius: 7px;
+    border-radius: 8px;
     background: #F4F7F9;
     color: #6C7F89;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
 }
 QToolButton#viewTabButton:hover { background: #FFFFFF; color: #263C47; border-color: #BFCED5; }
@@ -140,13 +179,13 @@ QToolButton#viewTabButton:checked {
     border-color: #172A34;
 }
 QToolButton#svgButton {
-    min-height: 26px;
-    padding: 0 10px;
+    min-height: 27px;
+    padding: 0 11px;
     border: 1px solid #E9C888;
     border-radius: 7px;
     background: #FFF7E7;
     color: #A55E00;
-    font-size: 9px;
+    font-size: 10px;
     font-weight: 700;
 }
 QToolButton#svgButton:hover { background: #FFF0D4; border-color: #E0AE4E; color: #7E4700; }
@@ -176,10 +215,10 @@ QLabel#viewSubtitle {
 QFrame#hline { background: #E8EEF2; border: none; }
 
 QLabel#pill {
-    min-height: 20px;
-    padding: 1px 8px;
-    border-radius: 10px;
-    font-size: 9px;
+    min-height: 22px;
+    padding: 1px 9px;
+    border-radius: 11px;
+    font-size: 10px;
     font-weight: 700;
 }
 QLabel#pill[tone="neutral"] { background: #F1F5F7; color: #6E7F89; border: 1px solid #E1E8EC; }
@@ -242,14 +281,14 @@ QPushButton:disabled {
 }
 
 QToolButton#segmentButton {
-    min-height: 25px;
-    min-width: 42px;
-    padding: 0 8px;
+    min-height: 27px;
+    min-width: 46px;
+    padding: 0 9px;
     border: 1px solid #DCE5EA;
-    border-radius: 6px;
+    border-radius: 7px;
     background: #F8FAFB;
-    color: #71828C;
-    font-size: 9px;
+    color: #667A85;
+    font-size: 10px;
     font-weight: 600;
 }
 QToolButton#segmentButton:hover { background: #FFFFFF; color: #344952; }
@@ -259,10 +298,10 @@ QToolButton#segmentButton:checked {
     border-color: #F1CD89;
 }
 QToolButton#miniIcon {
-    min-width: 25px;
-    max-width: 25px;
-    min-height: 25px;
-    max-height: 25px;
+    min-width: 27px;
+    max-width: 27px;
+    min-height: 27px;
+    max-height: 27px;
     border: 1px solid #DCE5EA;
     border-radius: 6px;
     background: #F8FAFB;
@@ -272,20 +311,8 @@ QToolButton#miniIcon {
 }
 QToolButton#miniIcon:hover { background: #FFFFFF; border-color: #BFCED5; }
 
-QLabel#fieldLabel { color: #5D707B; font-size: 10px; font-weight: 600; }
-QLabel#axisName { color: #22343E; font-size: 10px; font-weight: 700; }
-QLabel#rangeLabel { color: #9AA8B0; font-size: 8px; font-weight: 500; }
-QLabel#scopePill {
-    min-height: 16px;
-    max-height: 16px;
-    padding: 0 6px;
-    border-radius: 8px;
-    font-size: 8px;
-    font-weight: 700;
-}
-QLabel#scopePill[scope="shared"] { background: #EDF2F5; color: #637983; border: 1px solid #DCE5E9; }
-QLabel#scopePill[scope="left"] { background: #EAF3FD; color: #3477AE; border: 1px solid #CEE1F2; }
-QLabel#scopePill[scope="right"] { background: #EBF8F4; color: #258A73; border: 1px solid #CDEADF; }
+QLabel#fieldLabel { color: #526872; font-size: 11px; font-weight: 600; }
+QLabel#axisName { color: #22343E; font-size: 11px; font-weight: 700; }
 QFrame#jointRow {
     background: transparent;
     border: 1px solid transparent;
@@ -359,14 +386,6 @@ QLabel#speedValue {
     font-size: 11px;
     font-weight: 700;
 }
-QLabel#modePill {
-    min-height: 24px;
-    border-radius: 7px;
-    background: #F2F6F8;
-    color: #6A7E89;
-    border: 1px solid #E3EAEE;
-    font-size: 9px;
-}
 
 QFrame#workspaceFooter {
     background: #0B1820;
@@ -375,30 +394,15 @@ QFrame#workspaceFooter {
     border-bottom-left-radius: 13px;
     border-bottom-right-radius: 13px;
 }
-QLabel#taskStep {
-    min-height: 19px;
-    padding: 0 5px;
-    border-radius: 5px;
-    background: #132730;
-    color: #718690;
-    border: 1px solid #253B45;
-    font-size: 8px;
-    font-weight: 600;
-}
-QLabel#taskStep[state="active"] {
-    background: #4B3719;
-    color: #FFC24D;
-    border-color: #9A6B23;
-}
-QLabel#taskStep[state="done"] {
-    background: #133B34;
-    color: #7FE0C5;
-    border-color: #286A5B;
-}
 QLabel#workspaceStatus {
     color: #D7E2E7;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
+}
+QLabel#workspaceStep {
+    color: #FFB020;
+    font-size: 11px;
+    font-weight: 700;
 }
 QLabel#workspaceProgressText {
     color: #F0A51B;
@@ -451,12 +455,6 @@ QFrame#teachToolbar {
     border: 1px solid #E4EBEF;
     border-radius: 9px;
 }
-QLabel#toolbarGroupLabel {
-    color: #8999A2;
-    font-size: 9px;
-    font-weight: 700;
-    padding: 0 3px;
-}
 QFrame#toolbarSeparator { background: #D7E1E6; border: none; }
 QPushButton#workspaceBackButton {
     min-height: 21px;
@@ -480,7 +478,7 @@ QTableWidget#teachTable {
     border: 1px solid #E2E9ED;
     border-radius: 8px;
     color: #334852;
-    font-size: 10px;
+    font-size: 11px;
     selection-background-color: #FFF1D5;
     selection-color: #263740;
 }
@@ -499,8 +497,8 @@ QHeaderView::section {
     border: none;
     border-bottom: 1px solid #DFE7EB;
     padding: 0 7px;
-    min-height: 27px;
-    font-size: 9px;
+    min-height: 28px;
+    font-size: 10px;
     font-weight: 700;
 }
 QProgressBar#teachProgress {
@@ -549,6 +547,7 @@ class MainWindow(QMainWindow):
         self.programs_dir = self.project_root / "teach_pendant" / "programs"
         self._toast = Toast(self)
         self._nav_buttons: dict[str, NavButton] = {}
+        self._run_mode = "manual"
         self._build_ui()
         self._build_menu()
         self._bind_controller()
@@ -601,13 +600,13 @@ class MainWindow(QMainWindow):
         left_column.setSpacing(13)
         left_column.addWidget(self._build_view_card(), 1)
         self.tcp_panel = TCPPanel(self.controller)
-        self.tcp_panel.setFixedHeight(126)
+        self.tcp_panel.setFixedHeight(116)
         left_column.addWidget(self.tcp_panel)
         top_row.addLayout(left_column, 1)
 
         self.joint_panel = JointPanel(self.controller)
-        self.joint_panel.setMinimumWidth(470)
-        self.joint_panel.setMaximumWidth(520)
+        self.joint_panel.setMinimumWidth(430)
+        self.joint_panel.setMaximumWidth(470)
         top_row.addWidget(self.joint_panel, 0)
         workspace_layout.addLayout(top_row, 1)
 
@@ -620,6 +619,7 @@ class MainWindow(QMainWindow):
         self.tcp_panel.apply_requested.connect(self._on_apply_pose)
         self.robot_view.joint_selected.connect(self._focus_joint)
         self.joint_panel.axis_focused.connect(self._focus_joint)
+        self._set_run_mode("manual", show_toast=False)
 
     def _build_top_bar(self) -> QWidget:
         bar = QFrame()
@@ -634,37 +634,56 @@ class MainWindow(QMainWindow):
         title_box.setSpacing(0)
         title = QLabel("示教再现机器人")
         title.setObjectName("appTitle")
-        subtitle = QLabel("复合六轴 · MuJoCo 3D 仿真上位机")
+        subtitle = QLabel("MuJoCo 上位机")
         subtitle.setObjectName("appSubtitle")
         title_box.addWidget(title)
         title_box.addWidget(subtitle)
         layout.addLayout(title_box)
-
-        divider = QFrame()
-        divider.setObjectName("topDivider")
-        divider.setFixedHeight(28)
-        layout.addWidget(divider)
-        eyebrow = QLabel("本地仿真工作台")
-        eyebrow.setObjectName("headerEyebrow")
-        layout.addWidget(eyebrow)
         layout.addStretch(1)
 
-        layout.addWidget(PillLabel("MuJoCo 3D", "blue"))
+        switch = QFrame()
+        switch.setObjectName("modeSwitch")
+        switch_layout = QHBoxLayout(switch)
+        switch_layout.setContentsMargins(2, 2, 2, 2)
+        switch_layout.setSpacing(2)
+        self.mode_group = QButtonGroup(self)
+        self.mode_group.setExclusive(True)
+        self.mode_buttons: dict[str, QToolButton] = {}
+        for key, label in (("manual", "手动运行"), ("program", "程序自动")):
+            button = QToolButton()
+            button.setText(label)
+            button.setObjectName("modeSwitchButton")
+            button.setCheckable(True)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.clicked.connect(lambda checked=False, mode=key: self._set_run_mode(mode))
+            self.mode_group.addButton(button)
+            self.mode_buttons[key] = button
+            switch_layout.addWidget(button)
+        layout.addWidget(switch)
+        layout.addWidget(PillLabel("MuJoCo", "blue"))
 
         source = QWidget()
         source_layout = QHBoxLayout(source)
-        source_layout.setContentsMargins(10, 0, 2, 0)
+        source_layout.setContentsMargins(6, 0, 2, 0)
         source_layout.setSpacing(6)
         source_layout.addWidget(Dot("#25C29A", 8))
         initial_source = (
             getattr(self.controller, "source_name", "MuJoCo · 内嵌3D仿真")
             if getattr(self.controller, "backend_mode", False)
-            else "模拟数据在线"
+            else "模拟器在线"
         )
         self.source_label = source_label = QLabel(initial_source)
         source_label.setObjectName("timeLabel")
         source_layout.addWidget(source_label)
         layout.addWidget(source)
+
+        self.bluetooth_btn = QToolButton()
+        self.bluetooth_btn.setText("蓝牙连接")
+        self.bluetooth_btn.setObjectName("connectionButton")
+        self.bluetooth_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.bluetooth_btn.setToolTip("配置真实机器人蓝牙接口")
+        self.bluetooth_btn.clicked.connect(self._show_bluetooth_dialog)
+        layout.addWidget(self.bluetooth_btn)
 
         self.time_label = QLabel("")
         self.time_label.setObjectName("timeLabel")
@@ -683,7 +702,6 @@ class MainWindow(QMainWindow):
         items = (
             ("overview", "总览", "overview"),
             ("manual", "手动", "manual"),
-            ("teach", "示教", "teach"),
             ("program", "程序", "program"),
             ("settings", "设置", "settings"),
         )
@@ -723,28 +741,22 @@ class MainWindow(QMainWindow):
 
         header = QFrame()
         header.setObjectName("viewHeader")
-        header.setFixedHeight(54)
+        header.setFixedHeight(50)
         header_layout = QHBoxLayout(header)
-        header_layout.setContentsMargins(16, 7, 13, 7)
+        header_layout.setContentsMargins(16, 6, 13, 6)
         header_layout.setSpacing(9)
-        title_box = QVBoxLayout()
-        title_box.setSpacing(0)
-        self.view_title = QLabel("MuJoCo 3D 实时仿真")
+        self.view_title = QLabel("3D 视图")
         self.view_title.setObjectName("viewTitle")
-        self.view_subtitle = QLabel("内嵌 MuJoCo 渲染 · 六轴状态双向同步")
-        self.view_subtitle.setObjectName("viewSubtitle")
-        title_box.addWidget(self.view_title)
-        title_box.addWidget(self.view_subtitle)
-        header_layout.addLayout(title_box)
+        header_layout.addWidget(self.view_title)
         header_layout.addStretch(1)
 
-        self.view_info_pill = PillLabel("MUJOCO · LIVE 3D", "blue")
+        self.view_info_pill = PillLabel("3D", "blue")
         header_layout.addWidget(self.view_info_pill)
 
         self.view_page_group = QButtonGroup(self)
         self.view_page_group.setExclusive(True)
         self.view_page_buttons: list[QToolButton] = []
-        for index, label in enumerate(("3D 机构", "作业地图")):
+        for index, label in enumerate(("3D 视图", "作业地图")):
             button = QToolButton()
             button.setText(label)
             button.setObjectName("viewTabButton")
@@ -759,13 +771,10 @@ class MainWindow(QMainWindow):
 
         self.view_controls = QFrame()
         self.view_controls.setObjectName("viewControls")
-        self.view_controls.setFixedHeight(38)
+        self.view_controls.setFixedHeight(37)
         controls_layout = QHBoxLayout(self.view_controls)
-        controls_layout.setContentsMargins(15, 5, 13, 5)
+        controls_layout.setContentsMargins(14, 5, 12, 5)
         controls_layout.setSpacing(6)
-        view_label = QLabel("视角")
-        view_label.setObjectName("controlLabel")
-        controls_layout.addWidget(view_label)
 
         self.camera_group = QButtonGroup(self)
         self.camera_group.setExclusive(True)
@@ -837,6 +846,10 @@ class MainWindow(QMainWindow):
         control_menu.addSeparator()
         self._add_action(control_menu, "六轴回零", None, self.controller.home_all)
         self._add_action(control_menu, "模拟急停", None, self.controller.emergency_stop)
+        control_menu.addSeparator()
+        self._add_action(control_menu, "手动运行模式", None, lambda checked=False: self._set_run_mode("manual"))
+        self._add_action(control_menu, "程序自动模式", None, lambda checked=False: self._set_run_mode("program"))
+        self._add_action(control_menu, "蓝牙连接…", None, self._show_bluetooth_dialog)
 
         view_menu = menu_bar.addMenu("视图")
         self._add_action(view_menu, "3D 机构视图", QKeySequence("Ctrl+1"), lambda checked=False: self._set_view_page(0))
@@ -907,22 +920,19 @@ class MainWindow(QMainWindow):
         self.view_controls.setVisible(page == 0)
         if page == 0:
             if self._is_embedded_mujoco():
-                self.view_title.setText("MuJoCo 3D 实时仿真")
-                self.view_subtitle.setText("内嵌 MuJoCo 渲染 · 六轴状态双向同步")
-                self.view_info_pill.setText("MUJOCO · LIVE 3D")
+                self.view_title.setText("3D 视图")
+                self.view_info_pill.setText("MuJoCo 实时")
                 self.view_info_pill.set_tone("blue")
             else:
-                self.view_title.setText("机构状态预览")
-                self.view_subtitle.setText("中央大转台 · 电动推杆 · 水平铝型材横梁")
-                self.view_info_pill.setText("2D VECTOR · PREVIEW")
+                self.view_title.setText("机构预览")
+                self.view_info_pill.setText("2D 预览")
                 self.view_info_pill.set_tone("blue")
         else:
-            self.view_title.setText("400 × 700 mm 作业地图")
-            self.view_subtitle.setText("左侧 5 件取料 · 右侧轴对称放料 · Ø50 / H80 mm")
-            self.view_info_pill.setText("单爪 2 件 · 100 mm")
+            self.view_title.setText("作业地图")
+            self.view_info_pill.setText("400 × 700 mm")
             self.view_info_pill.set_tone("accent")
         if show_toast:
-            self._toast.show_message("已切换到 MuJoCo 3D 视图" if page == 0 else "已切换到作业地图", "info", 1200)
+            self._toast.show_message("已切换到 3D 视图" if page == 0 else "已切换到作业地图", "info", 1200)
 
     def _open_svg_animation(self) -> None:
         svg_path = self.project_root / "docs" / "robot_2d_animation.svg"
@@ -947,28 +957,46 @@ class MainWindow(QMainWindow):
     def _zoom(self, delta: float) -> None:
         self.robot_view.set_zoom(self.robot_view.zoom + delta)
 
+    def _set_run_mode(self, mode: str, show_toast: bool = True) -> None:
+        mode = "program" if mode == "program" else "manual"
+        self._run_mode = mode
+        for key, button in self.mode_buttons.items():
+            button.setChecked(key == mode)
+        self.teach_panel.setVisible(mode == "program")
+        if mode == "program":
+            self._nav_buttons["program"].set_active(True)
+            for key, button in self._nav_buttons.items():
+                button.set_active(key == "program")
+        else:
+            for key, button in self._nav_buttons.items():
+                button.set_active(key == "overview")
+        if show_toast:
+            self._toast.show_message(
+                "手动运行模式：直接调节六轴或使用作业地图" if mode == "manual" else "程序自动模式：记录步骤并运行程序",
+                "info",
+                1600,
+            )
+
     def _nav_clicked(self, key: str) -> None:
-        for name, button in self._nav_buttons.items():
-            button.set_active(name == key)
         if key == "overview":
-            self._toast.show_message("已定位到运行总览", "info", 1400)
+            self._set_run_mode("manual", show_toast=False)
+            self._nav_buttons["overview"].set_active(True)
+            self._toast.show_message("手动运行", "info", 1200)
         elif key == "manual":
+            self._set_run_mode("manual", show_toast=False)
+            self._nav_buttons["manual"].set_active(True)
             self._focus_joint("J1")
-            self.joint_panel.setFocus()
-            self._toast.show_message("手动控制已激活：选择关节并使用滑块或点动按钮", "info", 2200)
-        elif key == "teach":
-            self.teach_panel.table.setFocus()
-            self._toast.show_message("已定位到示教点列表", "info", 1500)
+            self._toast.show_message("手动运行模式", "info", 1200)
         elif key == "program":
-            self.controller.start_playback()
+            self._set_run_mode("program", show_toast=False)
+            self._toast.show_message("程序自动模式", "info", 1200)
         elif key == "settings":
             self._show_settings()
 
     def _playback_state_changed(self, state: str) -> None:
         if state == "playing":
-            for key, button in self._nav_buttons.items():
-                button.set_active(key == "program")
-        elif state == "idle":
+            self._set_run_mode("program", show_toast=False)
+        elif state == "idle" and self._run_mode == "manual":
             for key, button in self._nav_buttons.items():
                 button.set_active(key == "overview")
 
@@ -995,6 +1023,11 @@ class MainWindow(QMainWindow):
             self.controller.load_program(); return
         self.teach_panel._load_program()
 
+    def _show_bluetooth_dialog(self) -> None:
+        dialog = BluetoothDialog(self.programs_dir / "bluetooth_config.json", self)
+        dialog.setStyleSheet(APP_STYLE)
+        dialog.exec()
+
     def _show_settings(self) -> None:
         dialog = QDialog(self)
         dialog.setWindowTitle("示教器设置")
@@ -1010,6 +1043,7 @@ class MainWindow(QMainWindow):
         text = QLabel(
             f"当前数据源：{getattr(self.controller, 'source_name', 'MockController · UI演示')}\n"
             "3D 仿真：MuJoCo（内嵌渲染或外部 MuJoCo 后端）\n"
+            "真实机器人：蓝牙接口已预留（BluetoothAdapter / BluetoothTransport）\n"
             "关节单位：J1 / J3 / J4 = 度（°），J2 = 毫米（mm），J5 / J6 = 毫米（mm）\n"
             "夹爪行程：56–76 mm（56 mm 夹紧，76 mm 张开）\n"
             "速度范围：后端 0–100%；Mock UI 5–100%\n"
@@ -1039,7 +1073,8 @@ class MainWindow(QMainWindow):
         QMessageBox.information(
             self,
             "后端接口说明",
-            "UI 不直接调用 MuJoCo SDK；三维视图、六轴状态、TCP、示教与轨迹由后端桥接。\n\n"
+            "UI 不直接调用 MuJoCo SDK；三维视图、六轴状态、TCP、示教与轨迹由后端桥接。\n"
+            "真实机器人连接预留 BluetoothAdapter / BluetoothTransport 接口。\n\n"
             "必选接口：set_joint、set_speed、home_all、record_point、delete_point、"
             "rename_point、start_playback、pause_playback、stop_playback、save_program、load_program。\n\n"
             "必选信号：state_changed、tcp_changed、speed_changed、points_changed、"

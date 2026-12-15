@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from .mock_controller import MockController
-from .widgets import Card, PillLabel
+from .widgets import Card
 
 
 class TCPPanel(Card):
@@ -42,12 +42,9 @@ class TCPPanel(Card):
 
         header = QHBoxLayout()
         header.setSpacing(8)
-        title = QLabel("双末端 TCP 位姿")
+        title = QLabel("末端 TCP")
         title.setObjectName("cardTitleSmall")
         header.addWidget(title)
-        hint = QLabel("左 / 右夹爪工具中心点")
-        hint.setObjectName("cardSubtitle")
-        header.addWidget(hint)
         header.addStretch(1)
 
         self.side_group = QButtonGroup(self)
@@ -64,7 +61,6 @@ class TCPPanel(Card):
             self.side_buttons[side] = button
             header.addWidget(button)
         self.side_buttons["left"].setChecked(True)
-        header.addWidget(PillLabel("IK 接口待接入", "warning"))
         self.apply_btn = QPushButton("应用位姿")
         self.apply_btn.setObjectName("subtleButton")
         self.apply_btn.setToolTip("坐标运动需要后端提供逆运动学接口；模拟模式下仅提交请求。")

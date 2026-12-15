@@ -4,3 +4,5 @@ __pycache__/
 *.py[cod]
 _tmp/
 .DS_Store
+
+teach_pendant/programs/bluetooth_config.json
