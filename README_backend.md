@@ -84,3 +84,15 @@ finally:
 记录默认 dwell_time=0、description 为空。可加载程序设置每点 dwell_time 与备注。正式 JSON 含 schema_version=1、program_name、created_at、description、axis_units、points（name/axis_values/dwell_time/description/recorded_at）。轴值、限位、唯一名称、完整六轴与单位在读取时校验；加载失败保留旧程序，保存使用同目录临时文件、flush/fsync 后 os.replace。为兼容最初格式，axis_units 可缺省，此时按当前 Manifest 单位解释；跨单位程序应保留 axis_units，UI Mock 的旧程序格式明确拒绝，不自动猜测转换。
 
 独立演示：`python -m examples.trajectory_demo`。测试：`python -m pytest -q`，Qt 可选测试在 tests/qt，无 Qt 时跳过。当前验证为 Fake 逻辑和 offscreen UI，不是桌面人工操作或 RoboDK 仿真验收。
+
+## RoboDK 适配接入
+
+可选安装 `python -m pip install -r requirements-robodk.txt`（与 A 使用的 robodk 6.1.1 一致）。先安装并启动 RoboDK 桌面软件。UI 启动 `python main.py --mode robodk`；默认加载成员 A 的 Station Manifest，错误明确反馈，不降级 Fake。纯 Python 验收入口 `python -m examples.robodk_smoke_test`。真实软件专项测试需显式设置 RUN_ROBODK_INTEGRATION=1，再运行 tests/test_robodk_integration.py。
+
+RoboDKAdapter 延迟导入可选 API，强制 RUNMODE_SIMULATE，每次运动再次核验模式；不使用真实机器人连接和 MoveJ。加载指定 Station，在该 Station 树内查找唯一命名对象；mechanism_joint 按关节索引读写独立机制，frame_pose 使用配置固定基准乘局部变换，支持双指方向/比例。TCP 使用 PoseAbs 后按固定 XYZ 欧拉角输出 mm/deg。API 错误使适配器断连并明确报错。所有调用仍由 Controller 单 worker 串行管理。
+
+当前环境未发现 RoboDK 安装/进程，真实软件验证未执行；Mock API 测试不是实际模型控制通过。安装桌面软件后必须实际运行上述入口，核对父子联动、关节回读、左右 TCP、暂停停止和重连。frame_pose 的姿态回读受欧拉角主值限制，超过 ±180°的多圈旋转不能仅靠 Frame 位姿恢复圈数；A 当前使用 mechanism_joint，不受该 Frame 圈数歧义影响。
+
+## MuJoCo 替代仿真路线
+
+当前新增 MuJoCoAdapter（延迟导入可选依赖）和 A 的 STEP 转换得到的 MJCF/OBJ。使用 `python main.py --mode mujoco`，数据源明确为 MuJoCo，仍由单 worker 统一控制。三维窗口和完整示教再现已实际运行。模型参数和测试边界详见 simulation/mujoco/README.md，运行依赖 requirements-mujoco.txt，CAD 转换工具单独列于 requirements-model-tools.txt。旧 RoboDK 验收记录保留，但当前许可受限，不作为当前推荐路线。

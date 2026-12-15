@@ -58,7 +58,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="示教再现机器人上位机 UI")
     parser.add_argument("--screenshot", type=Path, help="渲染窗口截图后退出，供文档/验收使用")
     parser.add_argument("--view", choices=("robot", "workspace"), default="robot", help="启动时显示的视图")
-    parser.add_argument("--mode", choices=("mock", "fake"), default="mock")
+    parser.add_argument("--mode", choices=("mock", "fake", "robodk", "mujoco"), default="mock")
+    parser.add_argument("--manifest", type=Path, help="Fake 模式配置；可使用成员 A 的 Station Manifest，仅模拟逻辑状态")
     return parser.parse_args()
 
 
@@ -67,17 +68,29 @@ def main() -> int:
     app = QApplication(sys.argv)
     app.setApplicationName("Robot Teach Pendant")
     app.setOrganizationName("Composite Robot Lab")
-    app.setFont(QFont("PingFang SC", 10))
+    if sys.platform == "win32": QFont.insertSubstitution("PingFang SC", "Microsoft YaHei")
+    app.setFont(QFont("Microsoft YaHei" if sys.platform == "win32" else "sans-serif", 10))
     bridge = None
-    if args.mode == "fake":
+    if args.mode in ("fake", "robodk", "mujoco"):
         from backend.manifest import load_manifest
         from backend.adapters.fake_adapter import FakeAdapter
         from backend.robot_controller import RobotController
         from teach_pendant.integration.qt_controller_bridge import QtControllerBridge
-        path = Path(__file__).resolve().parent / "config/ui_demo_manifest.json"
+        path = args.manifest or (Path(__file__).resolve().parent / ("teach_pendant/station/station_manifest.json" if args.mode in ("robodk", "mujoco") else "config/ui_demo_manifest.json"))
         manifest = load_manifest(path)
-        controller = RobotController(FakeAdapter(manifest), path)
+        adapter = FakeAdapter(manifest)
+        if args.mode == "robodk":
+            from backend.adapters.robodk_adapter import RoboDKAdapter
+            adapter = RoboDKAdapter(path)
+        if args.mode == "mujoco":
+            from backend.adapters.mujoco_adapter import MuJoCoAdapter
+            adapter = MuJoCoAdapter(path, show_viewer=False)
+        controller = RobotController(adapter, path)
         bridge = QtControllerBridge(controller, manifest)
+        if args.mode == "robodk": bridge.source_name = "RoboDK · 仿真模式"
+        if args.mode == "mujoco":
+            bridge.source_name = "MuJoCo · 内嵌3D仿真"
+            bridge.render_mapping_path = adapter.mapping_path
         controller.connect()
     try:
         window = MainWindow(mock_controller=bridge)
@@ -101,7 +114,7 @@ def main() -> int:
                 print(target)
             app.quit()
 
-        QTimer.singleShot(700, capture)
+        QTimer.singleShot(1800 if args.mode == "mujoco" else 700, capture)
     return app.exec()
 
 

@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "model": "robot.xml",
+  "source_manifest": "../../teach_pendant/station/station_manifest.json",
+  "tcp_sites": {
+    "left": "TCP_L",
+    "right": "TCP_R"
+  },
+  "axes": {
+    "J1": [
+      {
+        "joint": "J1",
+        "scale": 0.017453292519943295,
+        "reference_value": 0
+      }
+    ],
+    "J2": [
+      {
+        "joint": "J2",
+        "scale": 0.001,
+        "reference_value": 0
+      }
+    ],
+    "J3": [
+      {
+        "joint": "J3",
+        "scale": 0.017453292519943295,
+        "reference_value": 0
+      }
+    ],
+    "J4": [
+      {
+        "joint": "J4",
+        "scale": 0.017453292519943295,
+        "reference_value": 0
+      }
+    ],
+    "J5": [
+      {
+        "joint": "J5_A",
+        "scale": 0.0005,
+        "reference_value": 70
+      },
+      {
+        "joint": "J5_B",
+        "scale": 0.0005,
+        "reference_value": 70
+      }
+    ],
+    "J6": [
+      {
+        "joint": "J6_A",
+        "scale": 0.0005,
+        "reference_value": 70
+      },
+      {
+        "joint": "J6_B",
+        "scale": 0.0005,
+        "reference_value": 70
+      }
+    ]
+  }
+}

@@ -82,3 +82,15 @@ Windows Python 3.11.9 + PySide6 6.9.3；沿用 main.py 中文目录 Qt 平台插
 原 bridge 现已接入后端示教记录/删除/清空、正式 JSON 保存加载、播放暂停继续停止。name 同时作为 UI id，axis_values 转 joints，recorded_at 转 created_at；不导入 Mock TCP。桥接在 Qt 主线程启用原示教面板，不改成员 C 的面板业务逻辑。rename 继续明确拒绝（冻结 V1.0 无该接口）；自动搬运仍待 MaterialTaskManager。原先“示教禁用”的 Phase 2.5 描述是阶段历史状态，当前 Fake 模式已启用。
 
 后端 MotionEngine 是纯插值对象，Controller 原 worker 驱动；不创建第二套 Adapter 线程。motion_progress 转 Qt playback_progress_changed，缓存状态映射 idle/playing/paused。程序保存只使用后端正式格式，旧 Mock 文件必须显式转换后再导入。详见 README_backend.md 的 Phase 3 章节。
+
+## 成员 A Station 参数衔接
+
+远程 A 的 Station 已快进合并，本地基线 b65cd4e。保留原演示模式，新增按 A 的 Manifest 运行 Fake 参数联调：
+
+```powershell
+.\.venv\Scripts\python main.py --mode fake --manifest teach_pendant/station/station_manifest.json
+```
+
+这仍是 FakeAdapter 内存模拟，顶部明确显示“Station参数 · 非RoboDK连接”。轴范围、单位、home 直接来自 A 的配置，不修改 A 的模型/Manifest。J1=-135～135 deg，J2=0～100 mm，J3/J4=0～180 deg，J5/J6=50～70 mm、home=70。默认 ui_demo_manifest 仍保留原演示范围；J2=285、J3负角、夹爪48等旧示教值不适用于 A 的模型，导入时明确拒绝，不截断、不自动映射。
+
+A 的两个 TCP Frame 名称不能让 FakeAdapter计算坐标，因此仍显示 N/A（simulation_pose_unavailable）。Station 文件按 Manifest 所在目录解释为 robot_station.rdk。已添加交付文件存在性、Schema/运行时配置、六轴边界/home、旧程序超限拒绝及 Qt 范围/home 联调测试。下一步需开发真实 RoboDKAdapter，连接本机 RoboDK 仿真会话，读取机制关节和 TCP，并验证模型层级；本次未执行真实 RoboDK 控制。A 文档中的机械参数及自测结论是其交付说明，不等同于本机复验通过。

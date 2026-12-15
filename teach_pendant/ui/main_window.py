@@ -728,7 +728,11 @@ class MainWindow(QMainWindow):
         layout.addWidget(header)
 
         self.view_stack = QStackedWidget()
-        self.robot_view = RobotView()
+        if hasattr(self.controller, "render_mapping_path"):
+            from teach_pendant.integration.mujoco_view import MuJoCoView
+            self.robot_view = MuJoCoView(self.controller.render_mapping_path)
+        else:
+            self.robot_view = RobotView()
         self.workspace_panel = WorkspacePanel(self.controller)
         self.view_stack.addWidget(self.robot_view)
         self.view_stack.addWidget(self.workspace_panel)
@@ -791,7 +795,7 @@ class MainWindow(QMainWindow):
     # ----------------------------------------------------------------- events
     def _state_changed(self, state: dict) -> None:
         if getattr(self.controller, "backend_mode", False):
-            self.source_label.setText(f"FakeAdapter · DEMO_ONLY · {'已连接' if state['connected'] else '未连接'}")
+            self.source_label.setText(f"{self.controller.source_name} · {'已连接' if state['connected'] else '未连接'}")
         self.robot_view.set_joints({f"J{i}": state[f"J{i}"] for i in range(1, 7)})
 
     def _tcp_changed(self, pose: dict) -> None:
@@ -799,7 +803,7 @@ class MainWindow(QMainWindow):
             self.robot_view.setToolTip("TCP N/A · " + str(pose.get("reason")))
             return
         self.robot_view.setToolTip(
-            "TCP  " + "  ".join(f"{key} {value:g}" for key, value in pose.items())
+            "TCP  " + "  ".join(f"{key} {value:g}" for key, value in pose.items() if key in ("X", "Y", "Z", "RX", "RY", "RZ"))
         )
 
     def _event_raised(self, message: str, level: str) -> None:
@@ -823,7 +827,7 @@ class MainWindow(QMainWindow):
         if page == 0:
             self.view_title.setText("机器人机构")
             self.view_subtitle.setText("中央大转台 · 电动推杆 · 刚性铝型材横梁")
-            self.view_info_pill.setText("ROBODK 视图预留")
+            self.view_info_pill.setText("MuJoCo 内嵌3D" if hasattr(self.controller, "render_mapping_path") else "ROBODK 视图预留")
             self.view_info_pill.set_tone("blue")
         else:
             self.view_title.setText("400 × 700 mm 作业地图")
@@ -874,7 +878,7 @@ class MainWindow(QMainWindow):
                 button.set_active(key == "overview")
 
     def _on_apply_pose(self, pose: dict) -> None:
-        formatted = "  ".join(f"{key} {value:g}" for key, value in pose.items())
+        formatted = "  ".join(f"{key} {value:g}" for key, value in pose.items() if key in ("X", "Y", "Z", "RX", "RY", "RZ"))
         self._toast.show_message(
             f"已提交位姿请求：{formatted} · 当前 Mock 不含逆运动学",
             "warning",
@@ -955,6 +959,7 @@ class MainWindow(QMainWindow):
             self._toast._reposition()
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        if hasattr(self.robot_view, "shutdown"): self.robot_view.shutdown()
         if getattr(self.controller, "backend_mode", False):
             self.controller.close()
         else:

@@ -1,0 +1,75 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="Dual branch teach pendant">
+  <compiler angle="radian" meshdir="meshes" inertiafromgeom="false" />
+  <option gravity="0 0 0" />
+  <visual>
+    <headlight ambient=".5 .5 .5" diffuse=".8 .8 .8" />
+  </visual>
+  <default>
+    <geom contype="0" conaffinity="0" group="1" />
+  </default>
+  <asset>
+    <mesh name="m0" file="00_Base.obj" />
+    <mesh name="m1" file="01_Turn.obj" />
+    <mesh name="m2" file="02_Lift.obj" />
+    <mesh name="m3" file="03_Wrist_L.obj" />
+    <mesh name="m4" file="04_Wrist_R.obj" />
+    <mesh name="m5" file="05_Finger_L_A.obj" />
+    <mesh name="m6" file="06_Finger_L_B.obj" />
+    <mesh name="m7" file="07_Finger_R_A.obj" />
+    <mesh name="m8" file="08_Finger_R_B.obj" />
+  </asset>
+  <worldbody>
+    <light pos="0 -1 2" dir="0 0 -1" />
+    <geom type="plane" size="1.2 1.2 .01" rgba=".18 .22 .27 1" />
+    <geom type="mesh" mesh="m0" rgba=".28 .35 .42 1" />
+    <body name="turn" pos="0 0 0">
+      <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+      <joint name="J1" type="hinge" axis="0 0 1" limited="true" range="-2.356194490192345 2.356194490192345" />
+      <geom type="mesh" mesh="m1" rgba=".08 .48 .52 1" />
+      <body name="lift" pos="-.017 0 .230">
+        <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+        <joint name="J2" type="slide" axis="0 0 1" limited="true" range="0.0 0.1" />
+        <geom type="mesh" mesh="m2" rgba=".68 .77 .83 1" />
+        <body name="wrist_L" pos="-0.38138481604999996 -0.00060481605 .013">
+          <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+          <joint name="J3" type="hinge" axis="0 0 1" limited="true" range="0.0 3.141592653589793" />
+          <geom type="mesh" mesh="m3" rgba=".14 .32 .46 1" />
+          <body name="grip_L" pos="0 0 -.038" euler="0 0 0.7853981633974483">
+            <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+            <site name="TCP_L" pos="0 0 -.050" size=".008" rgba="0 1 .4 1" />
+            <body name="finger_L_A" pos="0 0 0">
+              <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+              <joint name="J5_A" type="slide" axis="1 0 0" limited="true" range="-0.01 0.0" />
+              <geom type="mesh" mesh="m5" rgba=".93 .59 .23 1" euler="0 0 -0.7853981633974483" />
+            </body>
+            <body name="finger_L_B" pos="0 0 0">
+              <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+              <joint name="J5_B" type="slide" axis="-1 0 0" limited="true" range="-0.01 0.0" />
+              <geom type="mesh" mesh="m6" rgba=".93 .59 .23 1" euler="0 0 -0.7853981633974483" />
+            </body>
+          </body>
+        </body>
+        <body name="wrist_R" pos="0.38017518395 -0.00060481605 .013">
+          <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+          <joint name="J4" type="hinge" axis="0 0 1" limited="true" range="0.0 3.141592653589793" />
+          <geom type="mesh" mesh="m4" rgba=".14 .32 .46 1" />
+          <body name="grip_R" pos="0 0 -.038" euler="0 0 0.7853981633974483">
+            <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+            <site name="TCP_R" pos="0 0 -.050" size=".008" rgba="0 1 .4 1" />
+            <body name="finger_R_A" pos="0 0 0">
+              <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+              <joint name="J6_A" type="slide" axis="1 0 0" limited="true" range="-0.01 0.0" />
+              <geom type="mesh" mesh="m7" rgba=".93 .59 .23 1" euler="0 0 -0.7853981633974483" />
+            </body>
+            <body name="finger_R_B" pos="0 0 0">
+              <inertial pos="0 0 0" mass="1" diaginertia=".01 .01 .01" />
+              <joint name="J6_B" type="slide" axis="-1 0 0" limited="true" range="-0.01 0.0" />
+              <geom type="mesh" mesh="m8" rgba=".93 .59 .23 1" euler="0 0 -0.7853981633974483" />
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

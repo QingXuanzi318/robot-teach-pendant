@@ -101,3 +101,58 @@ def test_fake_teach_save_load_play(app,fake,tmp_path):
     b.pause_playback();wait(app,lambda:b.playback_state=='paused')
     b.start_playback();wait(app,lambda:b.playback_state=='idle' and c.get_state().axis_values['J2']==200)
     assert w.robot_view.joints['J2']==200
+
+def test_member_a_manifest_fake_ui(app):
+    path='teach_pendant/station/station_manifest.json';m=load_manifest(path,for_real=True)
+    c=RobotController(FakeAdapter(m),path);b=QtControllerBridge(c,m);c.connect()
+    w=MainWindow(mock_controller=b)
+    try:
+        w.show();wait(app,c.is_connected);wait(app,lambda:'Station参数' in w.source_label.text())
+        assert w.joint_panel.rows['J2'].spin.maximum()==100
+        assert w.joint_panel.rows['J3'].spin.minimum()==0
+        assert w.joint_panel.rows['J5'].spin.minimum()==50
+        assert w.joint_panel.rows['J5'].spin.value()==70
+        b.set_joint('J5',55);wait(app,lambda:c.get_state().axis_values['J5']==55)
+        b.home_all();wait(app,lambda:c.get_state().axis_values['J5']==70)
+        assert not b.tcp['available']
+    finally:w.close();b.close()
+
+def test_mujoco_ui_tcp_and_teaching(app,tmp_path):
+    pytest.importorskip('mujoco')
+    from backend.adapters.mujoco_adapter import MuJoCoAdapter
+    path='teach_pendant/station/station_manifest.json';m=load_manifest(path)
+    c=RobotController(MuJoCoAdapter(path),path);b=QtControllerBridge(c,m)
+    b.source_name='MuJoCo · 三维运动学仿真';w=MainWindow(mock_controller=b)
+    try:
+        c.connect();w.show();wait(app,c.is_connected)
+        wait(app,lambda:b.tcp['available'])
+        b._refresh()
+        assert w.tcp_panel.inputs['Z'].value()==155
+        assert 'MuJoCo' in w.source_label.text()
+        b.record_point('Home');wait(app,lambda:len(b.points)==1)
+        assert w.teach_panel.isEnabled()
+    finally:w.close();b.close()
+
+def test_embedded_mujoco_render_update_cleanup(app):
+    pytest.importorskip('mujoco')
+    from teach_pendant.integration.mujoco_view import MuJoCoView
+    path='teach_pendant/station/station_manifest.json';m=load_manifest(path)
+    c=RobotController(__import__('backend.adapters.mujoco_adapter',fromlist=['MuJoCoAdapter']).MuJoCoAdapter(path),path)
+    b=QtControllerBridge(c,m);b.render_mapping_path='simulation/mujoco/mapping.json';b.source_name='MuJoCo · 内嵌3D'
+    w=MainWindow(mock_controller=b)
+    try:
+        c.connect();w.show();wait(app,c.is_connected)
+        assert isinstance(w.robot_view,MuJoCoView)
+        end=time.monotonic()+15
+        while time.monotonic()<end and w.robot_view.frame.isNull():app.processEvents();time.sleep(.02)
+        assert not w.robot_view.frame.isNull(),w.robot_view.error
+        image=w.robot_view.frame.copy()
+        b.set_joint('J1',60)
+        end=time.monotonic()+5
+        while time.monotonic()<end and w.robot_view.frame==image:app.processEvents();time.sleep(.02)
+        assert w.robot_view.frame!=image
+        w.robot_view.set_view_mode('侧视');w.robot_view.set_zoom(1.5)
+        from pathlib import Path
+        Path('_tmp').mkdir(exist_ok=True);w.grab().save('_tmp/mujoco_embedded_verified.png')
+    finally:w.close();b.close()
+    assert not w.robot_view.worker.isRunning()

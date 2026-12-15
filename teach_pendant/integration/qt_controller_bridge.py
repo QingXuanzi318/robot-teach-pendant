@@ -26,6 +26,8 @@ class QtControllerBridge(QObject):
     def __init__(self, controller: RobotController, manifest: StationManifest, parent=None):
         super().__init__(parent)
         self.backend = controller
+        if manifest.data["purpose"] == "REAL":
+            self.source_name = "FakeAdapter · Station参数 · 非RoboDK连接"
         self.active_tcp_side = 'left'
         self._selected_axis = 'J1'
         self.points = []
@@ -154,7 +156,7 @@ class QtControllerBridge(QObject):
             if getattr(window,'controller',None) is self:
                 window.teach_panel.setEnabled(True)
                 window.teach_panel.setToolTip('后端示教与轨迹')
-                window.teach_panel.data_source.setText('BACKEND · FAKE')
+                window.teach_panel.data_source.setText(self.source_name.split(' · ')[0])
                 window.teach_panel.rename_btn.setEnabled(False)
                 window.teach_panel.rename_btn.setToolTip('V1.0 未定义重命名接口')
 
