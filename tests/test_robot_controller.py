@@ -24,7 +24,7 @@ def controller():
     c.close()
 
 def test_commands_and_snapshot(controller):
-    for receipt in [controller.set_axis('J2',285),controller.set_all_axes(dict(J1=30,J2=300,J3=20,J4=-20,J5=55,J6=55))]:
+    for receipt in [controller.set_axis('J2',285),controller.set_all_axes(dict(J1=30,J2=300,J3=20,J4=-20,J5=60,J6=60))]:
         assert receipt.success
     # Drain all accepted commands by appending a sentinel-like speed command.
     assert terminal(controller,controller.set_speed(0)).event_type=='command_completed'

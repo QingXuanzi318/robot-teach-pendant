@@ -13,6 +13,7 @@ from typing import Any, Callable, Optional, Protocol
 
 from ..exceptions import BackendError, ConnectionError, ValidationError
 from ..manifest import load_manifest
+from ..driver_protocol import encode_command
 from ..models import axes, number
 from .fake_adapter import FakeAdapter
 
@@ -187,9 +188,7 @@ class BluetoothAdapter(FakeAdapter):
 
     def _send(self, command: str, **payload: Any) -> None:
         # Human-readable JSON text with CRLF is accepted by phone serial apps.
-        message = {"cmd": command, **payload}
-        raw = json.dumps(message, ensure_ascii=False, separators=(",", ":"))
-        self._require_transport().send(raw.encode("utf-8"))
+        self._require_transport().send(encode_command(command, **payload))
 
     def send_status_text(self, message: str) -> None:
         """Send a phone-readable status line over the connected transport."""
@@ -228,4 +227,4 @@ class BluetoothAdapter(FakeAdapter):
     def home(self) -> None:
         self._require_connection()
         self._send("home")
-        super().home()
+        FakeAdapter.set_all_axes(self, {n: c.home_value for n, c in self._configs.items()})

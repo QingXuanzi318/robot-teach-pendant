@@ -6,3 +6,5 @@ _tmp/
 .DS_Store
 
 teach_pendant/programs/bluetooth_config.json
+
+teach_pendant/programs/device_connection.json

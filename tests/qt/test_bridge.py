@@ -156,3 +156,28 @@ def test_embedded_mujoco_render_update_cleanup(app):
         Path('_tmp').mkdir(exist_ok=True);w.grab().save('_tmp/mujoco_embedded_verified.png')
     finally:w.close();b.close()
     assert not w.robot_view.worker.isRunning()
+
+def test_connection_options_and_serial_routing(app,fake,tmp_path,monkeypatch):
+    from teach_pendant.ui.connection_dialog import BluetoothDialog
+    from backend.adapters.serial_adapter import WiredSerialTransport
+    w,b,c=fake
+    frames=[]
+    class Transport:
+        def connect(self,config):self.connected=True
+        def disconnect(self):self.connected=False
+        def is_connected(self):return getattr(self,'connected',False)
+        def send(self,payload):frames.append(payload)
+    monkeypatch.setattr('backend.adapters.serial_adapter.WiredSerialTransport',Transport)
+    dialog=BluetoothDialog(tmp_path/'device.json',w,controller=b)
+    assert dialog.transport.findData('serial')>=0 and dialog.transport.findData('spp')>=0
+    dialog.transport.setCurrentIndex(dialog.transport.findData('serial'))
+    dialog.port.setEditText('COM_TEST');dialog.baudrate.setValue(9600)
+    dialog._connect()
+    wait(app,b.backend.is_connected)
+    assert b.device_link and 'USB-TTL' in b.source_name
+    assert frames==[]
+    dialog.close();assert b.backend.is_connected()
+    b.set_joint('J1',10);wait(app,lambda:bool(frames))
+    import json
+    assert json.loads(frames[-1])==dict(cmd='set_axis',axis='J1',value=10)
+    b.disconnect_device();wait(app,lambda:not b.backend.is_connected())

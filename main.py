@@ -59,9 +59,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--screenshot", type=Path, help="渲染窗口截图后退出，供文档/验收使用")
     parser.add_argument("--view", choices=("robot", "workspace"), default="robot", help="启动时显示的视图")
     parser.add_argument("--run-mode", choices=("manual", "program"), default="manual", help="启动时的运行模式")
-    parser.add_argument("--mode", choices=("mock", "fake", "robodk", "mujoco", "bluetooth"), default="mock")
+    parser.add_argument("--mode", choices=("mock", "fake", "robodk", "mujoco", "bluetooth", "serial"), default="mock")
     parser.add_argument("--manifest", type=Path, help="Fake/蓝牙模式配置；可使用成员 A 的 Station Manifest")
     parser.add_argument("--bluetooth-config", type=Path, default=None, help="经典蓝牙 SPP 配置文件")
+    parser.add_argument("--port", help="USB转TTL串口，例如 COM3")
+    parser.add_argument("--baudrate", type=int, default=9600)
     return parser.parse_args()
 
 
@@ -73,12 +75,12 @@ def main() -> int:
     if sys.platform == "win32": QFont.insertSubstitution("PingFang SC", "Microsoft YaHei")
     app.setFont(QFont("Microsoft YaHei" if sys.platform == "win32" else "sans-serif", 10))
     bridge = None
-    if args.mode in ("fake", "robodk", "mujoco", "bluetooth"):
+    if args.mode in ("fake", "robodk", "mujoco", "bluetooth", "serial"):
         from backend.manifest import load_manifest
         from backend.adapters.fake_adapter import FakeAdapter
         from backend.robot_controller import RobotController
         from teach_pendant.integration.qt_controller_bridge import QtControllerBridge
-        path = args.manifest or (Path(__file__).resolve().parent / ("teach_pendant/station/station_manifest.json" if args.mode in ("robodk", "mujoco", "bluetooth") else "config/ui_demo_manifest.json"))
+        path = args.manifest or (Path(__file__).resolve().parent / ("teach_pendant/station/station_manifest.json" if args.mode in ("robodk", "mujoco", "bluetooth", "serial") else "config/ui_demo_manifest.json"))
         manifest = load_manifest(path)
         adapter = FakeAdapter(manifest)
         if args.mode == "robodk":
@@ -95,6 +97,9 @@ def main() -> int:
             except Exception:
                 bluetooth_config = BluetoothConfig()
             adapter = BluetoothAdapter(path, bluetooth_config, ClassicSppTransport())
+        if args.mode == "serial":
+            from backend.adapters.serial_adapter import SerialAdapter, SerialConfig, WiredSerialTransport
+            adapter = SerialAdapter(path, SerialConfig(args.port or "", args.baudrate), WiredSerialTransport())
         controller = RobotController(adapter, path)
         bridge = QtControllerBridge(controller, manifest)
         if args.mode == "robodk": bridge.source_name = "RoboDK · 仿真模式"
@@ -103,6 +108,7 @@ def main() -> int:
             bridge.render_mapping_path = adapter.mapping_path
         if args.mode == "bluetooth":
             bridge.source_name = "经典蓝牙 SPP · 9600"
+        if args.mode == "serial": bridge.source_name = f"USB-TTL · {args.port} · {args.baudrate} · 指令缓存"
         controller.connect()
     try:
         window = MainWindow(mock_controller=bridge)

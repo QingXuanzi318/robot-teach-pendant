@@ -28,6 +28,7 @@ class RobotController:
     """
 
     def __init__(self, adapter: BaseAdapter, manifest_path: str | Path) -> None:
+        self._manifest_source = Path(manifest_path).resolve()
         self._manifest = load_manifest(manifest_path)
         self._adapter = adapter
         self._lock = Lock()

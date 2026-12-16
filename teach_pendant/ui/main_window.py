@@ -678,10 +678,10 @@ class MainWindow(QMainWindow):
         layout.addWidget(source)
 
         self.bluetooth_btn = QToolButton()
-        self.bluetooth_btn.setText("蓝牙连接")
+        self.bluetooth_btn.setText("有线 / 蓝牙连接")
         self.bluetooth_btn.setObjectName("connectionButton")
         self.bluetooth_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.bluetooth_btn.setToolTip("配置真实机器人蓝牙接口")
+        self.bluetooth_btn.setToolTip("选择 USB-TTL 有线串口或经典蓝牙")
         self.bluetooth_btn.clicked.connect(self._show_bluetooth_dialog)
         layout.addWidget(self.bluetooth_btn)
 
@@ -849,7 +849,7 @@ class MainWindow(QMainWindow):
         control_menu.addSeparator()
         self._add_action(control_menu, "手动运行模式", None, lambda checked=False: self._set_run_mode("manual"))
         self._add_action(control_menu, "程序自动模式", None, lambda checked=False: self._set_run_mode("program"))
-        self._add_action(control_menu, "蓝牙连接…", None, self._show_bluetooth_dialog)
+        self._add_action(control_menu, "有线 / 蓝牙连接…", None, self._show_bluetooth_dialog)
 
         view_menu = menu_bar.addMenu("视图")
         self._add_action(view_menu, "3D 机构视图", QKeySequence("Ctrl+1"), lambda checked=False: self._set_view_page(0))
@@ -1024,7 +1024,7 @@ class MainWindow(QMainWindow):
         self.teach_panel._load_program()
 
     def _show_bluetooth_dialog(self) -> None:
-        dialog = BluetoothDialog(self.programs_dir / "bluetooth_config.json", self)
+        dialog = BluetoothDialog(self.programs_dir / "device_connection.json", self, controller=self.controller)
         dialog.setStyleSheet(APP_STYLE)
         dialog.exec()
 

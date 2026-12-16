@@ -26,6 +26,7 @@ class QtControllerBridge(QObject):
     def __init__(self, controller: RobotController, manifest: StationManifest, parent=None):
         super().__init__(parent)
         self.backend = controller
+        self.device_link = False
         if manifest.data["purpose"] == "REAL":
             self.source_name = "FakeAdapter · Station参数 · 非RoboDK连接"
         self.active_tcp_side = 'left'
@@ -175,6 +176,35 @@ class QtControllerBridge(QObject):
     def save_program(self,path):return self._call(self.backend.save_program,path)
     def load_program(self,path):return self._call(self.backend.load_program,path)
     start_material_task=stop_material_task=reset_material_task=_unavailable
+
+    def connect_device(self, payload):
+        from backend.adapters.serial_adapter import SerialAdapter, SerialConfig, WiredSerialTransport
+        from backend.adapters.bluetooth_adapter import BluetoothAdapter, BluetoothConfig, ClassicSppTransport
+        from backend.models import MotionStatus
+        if self.backend.get_state().motion_status in (MotionStatus.MOVING,MotionStatus.PAUSED):
+            raise BackendError('请先停止轨迹，再切换通信方式')
+        path=self.backend._manifest_path if hasattr(self.backend,'_manifest_path') else self.backend._manifest_source
+        if payload['transport']=='serial':
+            config=SerialConfig(payload['port'],payload['baudrate']);config.validate()
+            adapter=SerialAdapter(path,config,WiredSerialTransport())
+            source=f"USB-TTL · {payload['port']} · {payload['baudrate']} · 指令缓存"
+        else:
+            config=BluetoothConfig(**payload);config.validate()
+            adapter=BluetoothAdapter(path,config,ClassicSppTransport())
+            source=f"蓝牙 SPP · {payload['port']} · 指令缓存"
+        previous=self.backend
+        previous.close()
+        replacement=RobotController(adapter,path)
+        replacement._trajectory=previous._trajectory
+        self.backend=replacement
+        self._pending.clear();self._inflight.clear();self._pending_speed=None
+        self.device_link=True;self.source_name=source
+        self.backend.connect()
+        self.state_changed.emit(self.state_snapshot())
+
+    def disconnect_device(self):
+        self._pending.clear()
+        return self._call(self.backend.disconnect)
 
     def close(self):
         if not self._closed:

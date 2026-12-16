@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QComboBox,
@@ -25,11 +25,12 @@ from .widgets import PillLabel
 
 
 class BluetoothDialog(QDialog):
-    def __init__(self, config_path: Path, parent: QWidget | None = None) -> None:
+    def __init__(self, config_path: Path, parent: QWidget | None = None, controller=None) -> None:
         super().__init__(parent)
         self.config_path = config_path
+        self.controller = controller
         self._transport = None
-        self.setWindowTitle("蓝牙连接")
+        self.setWindowTitle("有线 / 蓝牙连接")
         self.setModal(True)
         self.setMinimumWidth(500)
 
@@ -52,6 +53,7 @@ class BluetoothDialog(QDialog):
         self.form.setVerticalSpacing(11)
 
         self.transport = QComboBox()
+        self.transport.addItem("有线 USB-TTL 串口", "serial")
         self.transport.addItem("经典蓝牙 SPP · 9600", "spp")
         self.transport.addItem("BLE 低功耗蓝牙（预留）", "ble")
         self.form.addRow("连接方式", self.transport)
@@ -76,9 +78,9 @@ class BluetoothDialog(QDialog):
         self.form.addRow("串口端口", self.port_container)
 
         self.baudrate = QSpinBox()
-        self.baudrate.setRange(9600, 9600)
+        self.baudrate.setRange(300, 2000000)
         self.baudrate.setValue(9600)
-        self.baudrate.setReadOnly(True)
+        self.baudrate.setReadOnly(False)
         self.baudrate.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
         self.form.addRow("波特率", self.baudrate)
 
@@ -113,9 +115,26 @@ class BluetoothDialog(QDialog):
         root.addLayout(actions)
 
         self.transport.currentIndexChanged.connect(self._sync_fields)
+        self.transport.currentIndexChanged.connect(self._discover_serial_ports)
         self._load()
         self._discover_serial_ports()
         self._sync_fields()
+        self._status_timer = QTimer(self)
+        self._status_timer.setInterval(150)
+        self._status_timer.timeout.connect(self._sync_connection_status)
+        self._status_timer.start()
+
+    def _sync_connection_status(self):
+        if self.controller is None or not getattr(self.controller,'device_link',False):return
+        state=self.controller.backend.get_state()
+        if state.connected:
+            self._set_status('串口已打开（尚未验证板子应答）','success')
+            self.connect_btn.setText('断开连接')
+        elif state.motion_status.value=='error':
+            self._set_status('连接失败：端口占用、已拔出或驱动异常','warning')
+            self.connect_btn.setText('连接设备')
+        elif self.connect_btn.text()=='断开连接':
+            self._set_status('未连接','neutral');self.connect_btn.setText('连接设备')
 
     def _discover_serial_ports(self) -> None:
         current = self.port.currentText().strip()
@@ -123,6 +142,9 @@ class BluetoothDialog(QDialog):
         try:
             from serial.tools import list_ports
             for item in list_ports.comports():
+                wired = item.vid is not None
+                if self.transport.currentData()=="serial" and not wired:continue
+                if self.transport.currentData()=="spp" and wired:continue
                 label = f"{item.device}  ·  {item.description}" if item.description else item.device
                 candidates.append((label, item.device))
         except Exception:
@@ -131,7 +153,7 @@ class BluetoothDialog(QDialog):
         self.port.clear()
         for label, device in candidates:
             self.port.addItem(label, device)
-        if current:
+        if current and any(device==current.split("  ·  ")[0] for _,device in candidates):
             self.port.setEditText(current)
         self.port.blockSignals(False)
 
@@ -155,7 +177,7 @@ class BluetoothDialog(QDialog):
         self.baudrate.setValue(9600)
 
     def _sync_fields(self) -> None:
-        spp = self.transport.currentData() == "spp"
+        spp = self.transport.currentData() in ("spp", "serial")
         self.form.setRowVisible(self.port_container, spp)
         self.form.setRowVisible(self.baudrate, spp)
         self.form.setRowVisible(self.address, not spp)
@@ -177,12 +199,12 @@ class BluetoothDialog(QDialog):
             "service_uuid": self.service_uuid.text().strip(),
             "write_uuid": self.write_uuid.text().strip(),
             "notify_uuid": "",
-            "baudrate": 9600,
+            "baudrate": self.baudrate.value(),
         }
 
     def _save(self) -> bool:
         payload = self._payload()
-        if payload["transport"] == "spp" and not payload["port"]:
+        if payload["transport"] in ("spp", "serial") and not payload["port"]:
             QMessageBox.warning(self, "蓝牙连接", "请选择或填写与 SPP 模块配对后的串口。")
             return False
         if payload["transport"] == "ble" and (
@@ -209,30 +231,24 @@ class BluetoothDialog(QDialog):
         self.status.updateGeometry()
 
     def _connect(self) -> None:
-        if self._transport is not None and self._transport.is_connected():
-            self._transport.disconnect()
-            self._transport = None
-            self._set_status("未连接", "neutral")
-            self.connect_btn.setText("连接设备")
+        if self.controller is None or not hasattr(self.controller,'connect_device'):
+            QMessageBox.information(self,'连接设备','请用 --mode mujoco 或 --mode fake 启动后连接设备。')
             return
-        if not self._save():
+        if self.controller.backend.is_connected() and getattr(self.controller,'device_link',False):
+            self.controller.disconnect_device()
+            self._set_status('断开请求已发送','neutral')
             return
-        if self.transport.currentData() != "spp":
-            QMessageBox.information(self, "BLE 预留", "BLE 传输层仍为预留接口；当前已启用经典蓝牙 SPP 9600。")
-            return
+        if not self._save():return
+        payload=self._payload()
+        if payload['transport']=='ble':
+            QMessageBox.information(self,'BLE预留','请选择有线串口或经典蓝牙 SPP。');return
         try:
-            from backend.adapters.bluetooth_adapter import BluetoothConfig, ClassicSppTransport
-            transport = ClassicSppTransport()
-            transport.connect(BluetoothConfig.from_json(self.config_path))
+            self.controller.connect_device(payload)
         except Exception as exc:
-            self._set_status("连接失败", "warning")
-            QMessageBox.warning(self, "蓝牙连接失败", str(exc))
-            return
-        self._transport = transport
-        self._set_status("已连接", "success")
-        self.connect_btn.setText("断开连接")
+            QMessageBox.warning(self,'连接失败',str(exc));return
+        self._set_status('正在连接，结果见顶部状态栏','warning')
+        self.connect_btn.setText('断开连接')
 
-    def closeEvent(self, event) -> None:  # type: ignore[no-untyped-def]
-        if self._transport is not None and self._transport.is_connected():
-            self._transport.disconnect()
+    def closeEvent(self,event) -> None:
+        # Device link belongs to the controller and remains alive after dialog closes.
         super().closeEvent(event)
