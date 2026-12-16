@@ -1,9 +1,10 @@
 {
-  "transport": "ble",
+  "transport": "spp",
   "device_name": "Robot-Controller",
-  "address": "XX:XX:XX:XX:XX:FF",
-  "service_uuid": "0000ffe0-0000-1000-8000-00805f9b34fb",
-  "write_uuid": "0000ffe1-0000-1000-8000-00805f9b34fb",
+  "port": "COM5",
+  "address": "",
+  "service_uuid": "",
+  "write_uuid": "",
   "notify_uuid": "",
-  "baudrate": 115200
+  "baudrate": 9600
 }

@@ -99,5 +99,5 @@ A 的两个 TCP Frame 名称不能让 FakeAdapter计算坐标，因此仍显示 
 
 - 顶部“手动运行 / 程序自动”切换实际控制 `TeachPanel` 显示：手动模式直接操作六轴和作业地图；程序自动模式记录并运行程序步骤。
 - `--run-mode manual|program` 可用于启动时指定模式。
-- 顶部“蓝牙连接”打开预留配置对话框，界面仅保存连接参数，不会伪造设备已连接。
-- 后端适配器骨架位于 `backend/adapters/bluetooth_adapter.py`，实际 BLE/SPP 库由后续 `BluetoothTransport` 实现，协议见 `docs/contracts/BLUETOOTH_INTERFACE.md`。
+- 顶部“蓝牙连接”打开经典蓝牙 SPP 配置窗口，默认 9600 波特率，可枚举并打开已配对串口。
+- 实际传输位于 `backend/adapters/bluetooth_adapter.py` 的 `ClassicSppTransport`，使用 pyserial 与手机可读的 UTF-8 JSON/CRLF 文本帧；协议见 `docs/contracts/BLUETOOTH_INTERFACE.md`。

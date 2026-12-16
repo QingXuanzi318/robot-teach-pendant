@@ -11,7 +11,8 @@
 - 工业风主界面、菜单、状态栏和整体布局；进一步减少小字注释、范围标签和重复说明，界面更简洁。
 - 顶部“手动运行 / 程序自动”模式切换：手动模式和自动程序模式分别展示所需控件。
 - 自动程序模式支持记录程序步骤、自动运行、暂停、继续、停止、保存和加载。
-- 顶部新增“蓝牙连接”入口，保存 BLE/SPP 配置；新增 `BluetoothAdapter` / `BluetoothTransport` 预留接口。
+- 顶部新增“蓝牙连接”入口：经典蓝牙 SPP 串口模块，固定 9600 波特率，自动枚举系统串口，使用手机可读的 UTF-8 JSON/CRLF 文本帧。
+- 新增 `ClassicSppTransport`（pyserial）、`BluetoothAdapter` 和 `BluetoothTransport`；支持 `python main.py --mode bluetooth`。
 - 3D 仿真技术路线更新为 MuJoCo，UI 文案和接口说明已同步。
 - 新增可直接播放的 2D SVG 动画 [`robot_2d_animation.svg`](robot_2d_animation.svg)，位于 `docs/`。
 - 优化示教点区域：表格全宽显示，记录/轨迹/程序操作集中到统一工具栏。

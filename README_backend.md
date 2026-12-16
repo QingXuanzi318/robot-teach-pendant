@@ -100,4 +100,4 @@ RoboDKAdapter 延迟导入可选 API，强制 RUNMODE_SIMULATE，每次运动再
 
 ## 真实机器人蓝牙连接预留
 
-新增 `backend/adapters/bluetooth_adapter.py`，提供 `BluetoothConfig`、`BluetoothTransport` 协议和 `BluetoothAdapter` 骨架。未注入实际传输层时会明确返回“接口已预留”，不会伪装连接成功。BLE 可接 `bleak`，经典蓝牙 SPP 可接 `pyserial`；依赖占位见 `requirements-bluetooth.txt`，协议见 `docs/contracts/BLUETOOTH_INTERFACE.md`。
+新增 `backend/adapters/bluetooth_adapter.py`。当前采用经典蓝牙 SPP 串口模块，固定 9600 波特率，`ClassicSppTransport` 使用 `pyserial` 枚举/打开串口，并以 UTF-8 JSON + CRLF 文本行收发，手机蓝牙串口终端可直接查看。入口为 `python main.py --mode bluetooth`；依赖见 `requirements-bluetooth.txt`，协议见 `docs/contracts/BLUETOOTH_INTERFACE.md`。

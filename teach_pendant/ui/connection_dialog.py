@@ -1,4 +1,4 @@
-"""Bluetooth connection dialog with a reserved real-robot interface."""
+"""Classic Bluetooth SPP connection dialog with a reserved BLE option."""
 from __future__ import annotations
 
 import json
@@ -6,6 +6,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
     QComboBox,
     QDialog,
     QFormLayout,
@@ -15,6 +16,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QSpinBox,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -26,9 +28,10 @@ class BluetoothDialog(QDialog):
     def __init__(self, config_path: Path, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.config_path = config_path
+        self._transport = None
         self.setWindowTitle("蓝牙连接")
         self.setModal(True)
-        self.setMinimumWidth(480)
+        self.setMinimumWidth(500)
 
         root = QVBoxLayout(self)
         root.setContentsMargins(22, 20, 22, 18)
@@ -43,42 +46,59 @@ class BluetoothDialog(QDialog):
         header.addWidget(self.status)
         root.addLayout(header)
 
-        form = QFormLayout()
-        form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        form.setHorizontalSpacing(16)
-        form.setVerticalSpacing(11)
+        self.form = QFormLayout()
+        self.form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.form.setHorizontalSpacing(16)
+        self.form.setVerticalSpacing(11)
 
         self.transport = QComboBox()
-        self.transport.addItem("BLE 低功耗蓝牙", "ble")
-        self.transport.addItem("经典蓝牙 SPP", "spp")
-        form.addRow("连接方式", self.transport)
+        self.transport.addItem("经典蓝牙 SPP · 9600", "spp")
+        self.transport.addItem("BLE 低功耗蓝牙（预留）", "ble")
+        self.form.addRow("连接方式", self.transport)
 
         self.device_name = QLineEdit("Robot-Controller")
-        form.addRow("设备名称", self.device_name)
+        self.form.addRow("蓝牙模块", self.device_name)
+
+        self.port_container = QWidget()
+        port_layout = QHBoxLayout(self.port_container)
+        port_layout.setContentsMargins(0, 0, 0, 0)
+        port_layout.setSpacing(6)
+        self.port = QComboBox()
+        self.port.setEditable(True)
+        self.port.setToolTip("已配对 SPP 模块对应的串口，例如 COM5 或 /dev/cu.HC-05")
+        port_layout.addWidget(self.port, 1)
+        self.refresh_btn = QToolButton()
+        self.refresh_btn.setText("刷新")
+        self.refresh_btn.setObjectName("segmentButton")
+        self.refresh_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.refresh_btn.clicked.connect(self._discover_serial_ports)
+        port_layout.addWidget(self.refresh_btn)
+        self.form.addRow("串口端口", self.port_container)
+
+        self.baudrate = QSpinBox()
+        self.baudrate.setRange(9600, 9600)
+        self.baudrate.setValue(9600)
+        self.baudrate.setReadOnly(True)
+        self.baudrate.setButtonSymbols(QAbstractSpinBox.ButtonSymbols.NoButtons)
+        self.form.addRow("波特率", self.baudrate)
 
         self.address = QLineEdit()
-        self.address.setPlaceholderText("例如：XX:XX:XX:XX:XX:XX")
-        form.addRow("蓝牙地址", self.address)
+        self.address.setPlaceholderText("BLE 地址，例如 XX:XX:XX:XX:XX:XX")
+        self.form.addRow("蓝牙地址", self.address)
 
         self.service_uuid = QLineEdit()
         self.service_uuid.setPlaceholderText("BLE 服务 UUID")
-        form.addRow("服务 UUID", self.service_uuid)
+        self.form.addRow("服务 UUID", self.service_uuid)
 
         self.write_uuid = QLineEdit()
         self.write_uuid.setPlaceholderText("BLE 写入特征 UUID")
-        form.addRow("写入 UUID", self.write_uuid)
-
-        self.baudrate = QSpinBox()
-        self.baudrate.setRange(1200, 921600)
-        self.baudrate.setSingleStep(1200)
-        self.baudrate.setValue(115200)
-        form.addRow("波特率", self.baudrate)
-        root.addLayout(form)
+        self.form.addRow("写入 UUID", self.write_uuid)
+        root.addLayout(self.form)
 
         actions = QHBoxLayout()
         actions.setSpacing(8)
         actions.addStretch(1)
-        cancel_btn = QPushButton("取消")
+        cancel_btn = QPushButton("关闭")
         cancel_btn.setObjectName("subtleButton")
         cancel_btn.clicked.connect(self.reject)
         actions.addWidget(cancel_btn)
@@ -94,7 +114,26 @@ class BluetoothDialog(QDialog):
 
         self.transport.currentIndexChanged.connect(self._sync_fields)
         self._load()
+        self._discover_serial_ports()
         self._sync_fields()
+
+    def _discover_serial_ports(self) -> None:
+        current = self.port.currentText().strip()
+        candidates: list[tuple[str, str]] = []
+        try:
+            from serial.tools import list_ports
+            for item in list_ports.comports():
+                label = f"{item.device}  ·  {item.description}" if item.description else item.device
+                candidates.append((label, item.device))
+        except Exception:
+            candidates = []
+        self.port.blockSignals(True)
+        self.port.clear()
+        for label, device in candidates:
+            self.port.addItem(label, device)
+        if current:
+            self.port.setEditText(current)
+        self.port.blockSignals(False)
 
     def _load(self) -> None:
         if not self.config_path.is_file():
@@ -103,41 +142,53 @@ class BluetoothDialog(QDialog):
             data = json.loads(self.config_path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return
-        index = self.transport.findData(data.get("transport", "ble"))
+        index = self.transport.findData(data.get("transport", "spp"))
         if index >= 0:
             self.transport.setCurrentIndex(index)
         self.device_name.setText(str(data.get("device_name", "Robot-Controller")))
+        port = data.get("port") or (data.get("address", "") if data.get("transport", "spp") == "spp" else "")
+        if port:
+            self.port.setEditText(str(port))
         self.address.setText(str(data.get("address", "")))
         self.service_uuid.setText(str(data.get("service_uuid", "")))
         self.write_uuid.setText(str(data.get("write_uuid", "")))
-        self.baudrate.setValue(int(data.get("baudrate", 115200)))
+        self.baudrate.setValue(9600)
 
     def _sync_fields(self) -> None:
-        ble = self.transport.currentData() == "ble"
-        self.service_uuid.setEnabled(ble)
-        self.write_uuid.setEnabled(ble)
-        self.baudrate.setEnabled(not ble)
+        spp = self.transport.currentData() == "spp"
+        self.form.setRowVisible(self.port_container, spp)
+        self.form.setRowVisible(self.baudrate, spp)
+        self.form.setRowVisible(self.address, not spp)
+        self.form.setRowVisible(self.service_uuid, not spp)
+        self.form.setRowVisible(self.write_uuid, not spp)
+
+    def _port_value(self) -> str:
+        text = self.port.currentText().strip()
+        if text and "  ·  " in text:
+            return text.split("  ·  ", 1)[0].strip()
+        return text
 
     def _payload(self) -> dict:
         return {
             "transport": self.transport.currentData(),
             "device_name": self.device_name.text().strip(),
+            "port": self._port_value(),
             "address": self.address.text().strip(),
             "service_uuid": self.service_uuid.text().strip(),
             "write_uuid": self.write_uuid.text().strip(),
             "notify_uuid": "",
-            "baudrate": int(self.baudrate.value()),
+            "baudrate": 9600,
         }
 
     def _save(self) -> bool:
         payload = self._payload()
-        if not payload["address"]:
-            QMessageBox.warning(self, "蓝牙连接", "请填写蓝牙地址。")
+        if payload["transport"] == "spp" and not payload["port"]:
+            QMessageBox.warning(self, "蓝牙连接", "请选择或填写与 SPP 模块配对后的串口。")
             return False
         if payload["transport"] == "ble" and (
-            not payload["service_uuid"] or not payload["write_uuid"]
+            not payload["address"] or not payload["service_uuid"] or not payload["write_uuid"]
         ):
-            QMessageBox.warning(self, "蓝牙连接", "BLE 连接需要填写服务 UUID 和写入 UUID。")
+            QMessageBox.warning(self, "蓝牙连接", "BLE 模式需要填写地址、服务 UUID 和写入 UUID。")
             return False
         try:
             self.config_path.parent.mkdir(parents=True, exist_ok=True)
@@ -148,19 +199,40 @@ class BluetoothDialog(QDialog):
         except OSError as exc:
             QMessageBox.critical(self, "保存失败", str(exc))
             return False
-        self.status.setText("配置已保存")
-        self.status.set_tone("success")
+        self._set_status("配置已保存", "success")
         return True
 
+    def _set_status(self, text: str, tone: str) -> None:
+        self.status.setText(text)
+        self.status.set_tone(tone)
+        self.status.adjustSize()
+        self.status.updateGeometry()
+
     def _connect(self) -> None:
+        if self._transport is not None and self._transport.is_connected():
+            self._transport.disconnect()
+            self._transport = None
+            self._set_status("未连接", "neutral")
+            self.connect_btn.setText("连接设备")
+            return
         if not self._save():
             return
-        QMessageBox.information(
-            self,
-            "真实机器人连接",
-            "蓝牙配置已保存。\n\n"
-            "当前版本已预留 BluetoothAdapter / BluetoothTransport 接口，"
-            "接入实际蓝牙设备实现后即可从这里连接真实机器人。",
-        )
-        self.status.setText("接口已预留")
-        self.status.set_tone("warning")
+        if self.transport.currentData() != "spp":
+            QMessageBox.information(self, "BLE 预留", "BLE 传输层仍为预留接口；当前已启用经典蓝牙 SPP 9600。")
+            return
+        try:
+            from backend.adapters.bluetooth_adapter import BluetoothConfig, ClassicSppTransport
+            transport = ClassicSppTransport()
+            transport.connect(BluetoothConfig.from_json(self.config_path))
+        except Exception as exc:
+            self._set_status("连接失败", "warning")
+            QMessageBox.warning(self, "蓝牙连接失败", str(exc))
+            return
+        self._transport = transport
+        self._set_status("已连接", "success")
+        self.connect_btn.setText("断开连接")
+
+    def closeEvent(self, event) -> None:  # type: ignore[no-untyped-def]
+        if self._transport is not None and self._transport.is_connected():
+            self._transport.disconnect()
+        super().closeEvent(event)

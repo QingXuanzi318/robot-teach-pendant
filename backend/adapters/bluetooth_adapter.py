@@ -1,41 +1,49 @@
-"""Reserved adapter for a future real robot Bluetooth transport.
+"""Classic Bluetooth SPP adapter for the real robot controller.
 
-The UI and RobotController only depend on ``BaseAdapter``.  Replace the
-``BluetoothTransport`` implementation with BLE (for example ``bleak``) or
-classic Bluetooth SPP (for example ``pyserial``) without changing UI code.
+The transport uses an already-paired SPP serial port (for example HC-05/06,
+COM5 on Windows or /dev/cu.* on macOS).  Frames are newline-delimited UTF-8
+text so they remain readable in any phone Bluetooth serial terminal.
 """
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Callable, Optional, Protocol
 
-from ..exceptions import ConnectionError, ValidationError
+from ..exceptions import BackendError, ConnectionError, ValidationError
 from ..manifest import load_manifest
-from ..models import AXES, axes, number
+from ..models import axes, number
 from .fake_adapter import FakeAdapter
+
+
+LINE_ENDING = b"\r\n"
 
 
 @dataclass
 class BluetoothConfig:
-    transport: str = "ble"
+    transport: str = "spp"
     device_name: str = "Robot-Controller"
+    port: str = ""
     address: str = ""
     service_uuid: str = ""
     write_uuid: str = ""
     notify_uuid: str = ""
-    baudrate: int = 115200
+    baudrate: int = 9600
 
     def validate(self) -> None:
-        if self.transport not in {"ble", "spp"}:
-            raise ValidationError("Bluetooth transport must be 'ble' or 'spp'")
-        if not isinstance(self.address, str) or not self.address.strip():
-            raise ValidationError("Bluetooth address is required")
-        if self.transport == "ble" and (
-            not self.service_uuid.strip() or not self.write_uuid.strip()
-        ):
-            raise ValidationError("BLE requires service_uuid and write_uuid")
+        if self.transport not in {"spp", "ble"}:
+            raise ValidationError("Bluetooth transport must be 'spp' or 'ble'")
+        if self.transport == "spp":
+            if not isinstance(self.port, str) or not self.port.strip():
+                raise ValidationError("经典蓝牙 SPP 需要选择或填写串口端口")
+            if self.baudrate != 9600:
+                raise ValidationError("经典蓝牙 SPP 当前固定使用 9600 波特率")
+        else:
+            if not self.address.strip():
+                raise ValidationError("BLE 蓝牙地址不能为空")
+            if not self.service_uuid.strip() or not self.write_uuid.strip():
+                raise ValidationError("BLE requires service_uuid and write_uuid")
         if type(self.baudrate) is not int or self.baudrate <= 0:
             raise ValidationError("Bluetooth baudrate must be a positive integer")
 
@@ -44,7 +52,11 @@ class BluetoothConfig:
         payload = json.loads(Path(path).read_text(encoding="utf-8"))
         if not isinstance(payload, dict):
             raise ValidationError("Bluetooth config must be a JSON object")
-        config = cls(**{key: payload[key] for key in cls.__dataclass_fields__ if key in payload})
+        allowed = cls.__dataclass_fields__
+        values = {key: payload[key] for key in allowed if key in payload}
+        if values.get("transport", "spp") == "spp" and not values.get("port"):
+            values["port"] = payload.get("address", "")
+        config = cls(**values)
         config.validate()
         return config
 
@@ -53,7 +65,7 @@ class BluetoothConfig:
 
 
 class BluetoothTransport(Protocol):
-    """Minimal transport contract to be implemented for the real controller."""
+    """Minimal transport contract for SPP or a future BLE implementation."""
 
     def connect(self, config: BluetoothConfig) -> None: ...
 
@@ -64,14 +76,90 @@ class BluetoothTransport(Protocol):
     def send(self, payload: bytes) -> None: ...
 
 
+class ClassicSppTransport:
+    """pyserial-backed classic Bluetooth SPP transport at 9600 baud."""
+
+    def __init__(self, serial_factory: Optional[Callable[..., Any]] = None) -> None:
+        self._serial_factory = serial_factory
+        self._serial: Any = None
+
+    def _factory(self):
+        if self._serial_factory is not None:
+            return self._serial_factory
+        try:
+            import serial  # pyserial
+        except ImportError as exc:
+            raise BackendError("未安装 pyserial，请先执行 pip install -r requirements-bluetooth.txt") from exc
+        return serial.Serial
+
+    def connect(self, config: BluetoothConfig) -> None:
+        if config.transport != "spp":
+            raise ValidationError("ClassicSppTransport only supports transport='spp'")
+        config.validate()
+        if self.is_connected():
+            return
+        try:
+            factory = self._factory()
+            self._serial = factory(
+                port=config.port,
+                baudrate=9600,
+                timeout=0.2,
+                write_timeout=1.0,
+            )
+        except BackendError:
+            raise
+        except Exception as exc:
+            self._serial = None
+            raise ConnectionError(f"蓝牙串口打开失败：{exc}") from exc
+
+    def disconnect(self) -> None:
+        serial_port = self._serial
+        self._serial = None
+        if serial_port is None:
+            return
+        try:
+            if getattr(serial_port, "is_open", True):
+                serial_port.close()
+        except Exception:
+            pass
+
+    def is_connected(self) -> bool:
+        return self._serial is not None and bool(getattr(self._serial, "is_open", True))
+
+    def send(self, payload: bytes) -> None:
+        if not self.is_connected():
+            raise ConnectionError("蓝牙串口尚未连接")
+        line = payload.rstrip(b"\r\n") + LINE_ENDING
+        try:
+            self._serial.write(line)
+            self._serial.flush()
+        except Exception as exc:
+            raise ConnectionError(f"蓝牙串口发送失败：{exc}") from exc
+
+    def send_text(self, message: str) -> None:
+        """Send one plain text line that a phone serial terminal can display."""
+        self.send(message.encode("utf-8"))
+
+    def read_line(self, timeout: Optional[float] = None) -> str:
+        if not self.is_connected():
+            raise ConnectionError("蓝牙串口尚未连接")
+        try:
+            if timeout is not None:
+                self._serial.timeout = timeout
+            raw = self._serial.readline()
+        except Exception as exc:
+            raise ConnectionError(f"蓝牙串口读取失败：{exc}") from exc
+        return raw.decode("utf-8", errors="replace").strip()
+
+
 class BluetoothAdapter(FakeAdapter):
-    """Controller-compatible adapter with a pluggable Bluetooth transport."""
+    """Controller-compatible adapter routed through classic SPP or future BLE."""
 
     def __init__(
         self,
         manifest_path: str | Path,
-        config: BluetoothConfig | None = None,
-        transport: BluetoothTransport | None = None,
+        config: Optional[BluetoothConfig] = None,
+        transport: Optional[BluetoothTransport] = None,
     ) -> None:
         super().__init__(load_manifest(manifest_path))
         self.config = config or BluetoothConfig()
@@ -80,7 +168,7 @@ class BluetoothAdapter(FakeAdapter):
     def _require_transport(self) -> BluetoothTransport:
         if self.transport is None:
             raise ConnectionError(
-                "真实机器人蓝牙接口已预留：请注入 BluetoothTransport 实现后再连接"
+                "真实机器人蓝牙接口已预留：请注入 ClassicSppTransport 或 BLE 传输层"
             )
         return self.transport
 
@@ -98,9 +186,20 @@ class BluetoothAdapter(FakeAdapter):
         super().disconnect()
 
     def _send(self, command: str, **payload: Any) -> None:
+        # Human-readable JSON text with CRLF is accepted by phone serial apps.
         message = {"cmd": command, **payload}
+        raw = json.dumps(message, ensure_ascii=False, separators=(",", ":"))
+        self._require_transport().send(raw.encode("utf-8"))
+
+    def send_status_text(self, message: str) -> None:
+        """Send a phone-readable status line over the connected transport."""
+        self._require_connection()
         self._require_transport().send(
-            json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            json.dumps(
+                {"type": "robot_status", "message": message},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            ).encode("utf-8")
         )
 
     def set_axis(self, axis_name: str, value: float) -> None:
