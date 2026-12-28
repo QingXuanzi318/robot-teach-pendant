@@ -132,7 +132,9 @@ class ClassicSppTransport:
             raise ConnectionError("蓝牙串口尚未连接")
         line = payload.rstrip(b"\r\n") + LINE_ENDING
         try:
-            self._serial.write(line)
+            written = self._serial.write(line)
+            if written != len(line):
+                raise ConnectionError(f"串口发送不完整：{written}/{len(line)} 字节")
             self._serial.flush()
         except Exception as exc:
             raise ConnectionError(f"蓝牙串口发送失败：{exc}") from exc
@@ -187,24 +189,30 @@ class BluetoothAdapter(FakeAdapter):
         super().disconnect()
 
     def _send(self, command: str, **payload: Any) -> None:
-        # Human-readable JSON text with CRLF is accepted by phone serial apps.
+        # Plain text commands shared by wired UART and Bluetooth SPP.
         self._require_transport().send(encode_command(command, **payload))
 
     def send_status_text(self, message: str) -> None:
         """Send a phone-readable status line over the connected transport."""
         self._require_connection()
-        self._require_transport().send(
-            json.dumps(
-                {"type": "robot_status", "message": message},
-                ensure_ascii=False,
-                separators=(",", ":"),
-            ).encode("utf-8")
-        )
+        if not isinstance(message, str) or any(c in message for c in ('\r', '\n')):
+            raise ValidationError('Status must be a single text line')
+        self._require_transport().send(('STATUS=' + message).encode('utf-8'))
+
+    def _wire_value(self, name: str, value: float):
+        """Convert UI/model units to discrete hardware actions."""
+        config = self._configs[name]
+        midpoint = (config.min_value + config.max_value) / 2
+        if name == 'J2':
+            return int(value > midpoint)
+        if name in ('J5', 'J6'):
+            return int(value < midpoint)
+        return value
 
     def set_axis(self, axis_name: str, value: float) -> None:
         self._require_connection()
         self._validate_axis(axis_name, value)
-        self._send("set_axis", axis=axis_name, value=value)
+        self._send("set_axis", axis=axis_name, value=self._wire_value(axis_name, value))
         super().set_axis(axis_name, value)
 
     def set_all_axes(self, values: dict[str, float]) -> None:
@@ -213,7 +221,7 @@ class BluetoothAdapter(FakeAdapter):
         axes(target)
         for name, value in target.items():
             self._validate_axis(name, value)
-        self._send("set_all_axes", values=target)
+        self._send("set_all_axes", values={n: self._wire_value(n, v) for n, v in target.items()})
         super().set_all_axes(target)
 
     def set_speed(self, percent: float) -> None:

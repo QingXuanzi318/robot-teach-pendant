@@ -179,5 +179,5 @@ def test_connection_options_and_serial_routing(app,fake,tmp_path,monkeypatch):
     dialog.close();assert b.backend.is_connected()
     b.set_joint('J1',10);wait(app,lambda:bool(frames))
     import json
-    assert json.loads(frames[-1])==dict(cmd='set_axis',axis='J1',value=10)
+    assert frames[-1] == b'J1=10'
     b.disconnect_device();wait(app,lambda:not b.backend.is_connected())

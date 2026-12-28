@@ -19,6 +19,7 @@ class FakeSerial:
 
     def write(self, payload):
         self.writes.append(payload)
+        return len(payload)
 
     def flush(self):
         self.flushed += 1
@@ -79,13 +80,8 @@ def test_bluetooth_adapter_maps_controller_commands_to_readable_frames():
     adapter.set_speed(60)
     adapter.send_status_text('手动运行')
     adapter.home()
-    messages = [json.loads(line.decode('utf-8')) for line in serial_port.writes]
-    assert messages == [
-        {'cmd': 'set_axis', 'axis': 'J1', 'value': 10},
-        {'cmd': 'set_speed', 'percent': 60},
-        {'type': 'robot_status', 'message': '手动运行'},
-        {'cmd': 'home'},
-    ]
+    assert serial_port.writes == [b'J1=10\r\n', b'SPEED=60\r\n',
+                                  'STATUS=手动运行\r\n'.encode(), b'HOME\r\n']
     assert all(line.endswith(b'\r\n') for line in serial_port.writes)
     assert adapter.get_state().axis_values['J1'] == 0
     adapter.disconnect()

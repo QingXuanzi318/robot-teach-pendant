@@ -1,4 +1,4 @@
-"""USB-to-TTL wired UART using the same JSON line protocol as SPP."""
+"""USB-to-TTL wired UART using the same plain text line protocol as SPP."""
 from dataclasses import dataclass
 from .bluetooth_adapter import BluetoothAdapter, ClassicSppTransport
 from ..exceptions import ValidationError
