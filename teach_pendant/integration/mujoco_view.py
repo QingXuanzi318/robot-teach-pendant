@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 from threading import Condition
-from PySide6.QtCore import QThread, Signal, Qt
+from PySide6.QtCore import QThread, Signal, Qt, QVariantAnimation, QEasingCurve
 from PySide6.QtGui import QImage, QPainter, QColor
 from PySide6.QtWidgets import QWidget
 
@@ -63,6 +63,15 @@ class MuJoCoView(QWidget):
         self.camera=dict(zoom=1.,azimuth=120.,elevation=-25.)
         self.frame=QImage();self.error='正在加载 MuJoCo 3D 模型…';self._last_mouse=None
         self._closed=False
+        self._target_joints={}
+        self._transition_start={}
+        self._transition_end={}
+        self._animation=QVariantAnimation(self)
+        self._animation.setDuration(650)
+        self._animation.setStartValue(0.0)
+        self._animation.setEndValue(1.0)
+        self._animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
+        self._animation.valueChanged.connect(self._animate_joints)
         self.worker=RenderWorker(mapping_path,self)
         self.worker.frame_ready.connect(self._frame)
         self.worker.failed.connect(self._error)
@@ -73,7 +82,29 @@ class MuJoCoView(QWidget):
     def _request(self):
         if self.joints and not self._closed:self.worker.submit(self.joints,self.camera)
     def set_joints(self,joints):
-        if joints!=self.joints:self.joints=dict(joints);self._request()
+        target=dict(joints)
+        if target == self._target_joints:
+            return
+        previous=self._target_joints
+        self._target_joints=target
+        if not self.joints:
+            self.joints=target.copy();self._request();return
+        # Render interpolation never calls a controller or hardware transport.
+        changed=any(target.get(n)!=previous.get(n) for n in ('J2','J5','J6'))
+        for n,value in target.items():
+            if n not in ('J2','J5','J6'):
+                self.joints[n]=value
+        if changed:
+            self._animation.stop()
+            self._transition_start={n:self.joints[n] for n in ('J2','J5','J6')}
+            self._transition_end={n:target[n] for n in ('J2','J5','J6')}
+            self._animation.start()
+        self._request()
+
+    def _animate_joints(self, progress):
+        for n,start in self._transition_start.items():
+            self.joints[n]=start+(self._transition_end[n]-start)*float(progress)
+        self._request()
     def set_selected_axis(self,axis):self.selected_axis=axis
     def set_view_mode(self,mode):
         self.view_mode=mode
@@ -98,5 +129,5 @@ class MuJoCoView(QWidget):
     def mouseReleaseEvent(self,event):self._last_mouse=None
     def wheelEvent(self,event):self.set_zoom(self.zoom*(1.1 if event.angleDelta().y()>0 else 1/1.1))
     def shutdown(self):
-        if not self._closed:self._closed=True;self.worker.stop()
+        if not self._closed:self._closed=True;self._animation.stop();self.worker.stop()
     def closeEvent(self,event):self.shutdown();super().closeEvent(event)

@@ -51,6 +51,20 @@ class JointRow(QFrame):
         bottom = QHBoxLayout()
         bottom.setContentsMargins(0, 0, 0, 0)
         bottom.setSpacing(6)
+        self.discrete = self.axis in {'J2', 'J5', 'J6'}
+        if self.discrete:
+            labels = ('下降', '上升') if self.axis == 'J2' else ('闭合', '张开')
+            self.action_buttons = []
+            for label, value in zip(labels, (spec['min'], spec['max'])):
+                button = QPushButton(label)
+                button.setObjectName('secondaryButton')
+                button.setCursor(Qt.CursorShape.PointingHandCursor)
+                button.setToolTip(f'{self.axis} {label}')
+                button.clicked.connect(lambda checked=False, target=value: self._send_endpoint(target))
+                bottom.addWidget(button, 1)
+                self.action_buttons.append(button)
+            root.addLayout(bottom)
+            return
         self.minus = QToolButton()
         self.minus.setText("−")
         self.minus.setObjectName("stepper")
@@ -91,6 +105,10 @@ class JointRow(QFrame):
         self.minus.clicked.connect(lambda: self._nudge(-1))
         self.plus.clicked.connect(lambda: self._nudge(1))
 
+    def _send_endpoint(self, value: float) -> None:
+        self._focus()
+        self.controller.set_joint(self.axis, value)
+
     def _focus_from_label(self, event) -> None:  # type: ignore[no-untyped-def]
         self._focus()
         event.accept()
@@ -121,6 +139,8 @@ class JointRow(QFrame):
         self.style().polish(self)
 
     def update_value(self, value: float) -> None:
+        if self.discrete:
+            return
         self._syncing = True
         self.slider.setValue(round(value * 10))
         self.spin.setValue(value)

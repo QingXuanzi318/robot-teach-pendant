@@ -35,8 +35,8 @@ def fake(app):
 def test_fake_mapping_refresh_and_units(app,fake):
     w,b,c=fake
     assert not isinstance(b,MockController)
-    assert w.joint_panel.rows['J2'].spin.maximum()==420
-    for axis in ('J5','J6'):assert w.joint_panel.rows[axis].spin.suffix()==' mm'
+    assert w.joint_panel.rows['J2'].spec['max']==420
+    for axis in ('J5','J6'):assert w.joint_panel.rows[axis].discrete
     for axis,value in [('J1',30),('J2',285),('J3',20),('J4',-20),('J5',55),('J6',55)]:b.set_joint(axis,value)
     wait(app,lambda:c.get_state().axis_values['J2']==285)
     wait(app,lambda:w.robot_view.joints['J2']==285)
@@ -58,7 +58,7 @@ def test_feedback_coalescing_and_limit_restore(app,fake):
     b.set_joint('J2',999)
     wait(app,lambda:bool(errors))
     assert c.get_state().axis_values['J2']==999%420
-    assert w.joint_panel.rows['J2'].spin.value()==999%420
+    assert w.joint_panel.rows['J2'].discrete
 
 def test_tcp_unavailable_switch_and_close(app,fake):
     w,b,c=fake
@@ -108,10 +108,10 @@ def test_member_a_manifest_fake_ui(app):
     w=MainWindow(mock_controller=b)
     try:
         w.show();wait(app,c.is_connected);wait(app,lambda:'Station参数' in w.source_label.text())
-        assert w.joint_panel.rows['J2'].spin.maximum()==100
+        assert w.joint_panel.rows['J2'].spec['max']==100
         assert w.joint_panel.rows['J3'].spin.minimum()==0
-        assert w.joint_panel.rows['J5'].spin.minimum()==56
-        assert w.joint_panel.rows['J5'].spin.value()==76
+        assert w.joint_panel.rows['J5'].spec['min']==56
+        assert [b.text() for b in w.joint_panel.rows['J5'].action_buttons]==['闭合','张开']
         b.set_joint('J5',60);wait(app,lambda:c.get_state().axis_values['J5']==60)
         b.home_all();wait(app,lambda:c.get_state().axis_values['J5']==76)
         assert not b.tcp['available']
@@ -181,3 +181,19 @@ def test_connection_options_and_serial_routing(app,fake,tmp_path,monkeypatch):
     import json
     assert frames[-1] == b'J1=10'
     b.disconnect_device();wait(app,lambda:not b.backend.is_connected())
+
+
+def test_discrete_axis_buttons_send_only_endpoints(app, fake):
+    from PySide6.QtWidgets import QSlider, QDoubleSpinBox
+    w, bridge, controller = fake
+    sent = []
+    bridge.set_joint = lambda axis, value: sent.append((axis, value))
+    for axis in ('J2', 'J5', 'J6'):
+        row = w.joint_panel.rows[axis]
+        assert not row.findChildren(QSlider)
+        assert not row.findChildren(QDoubleSpinBox)
+        for button in row.action_buttons:
+            button.click()
+        row.action_buttons[0].click()
+        assert sent[-3:] == [(axis, row.spec['min']), (axis, row.spec['max']), (axis, row.spec['min'])]
+    assert [b.text() for b in w.joint_panel.rows['J2'].action_buttons] == ['下降', '上升']
