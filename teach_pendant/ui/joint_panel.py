@@ -143,7 +143,9 @@ class JointRow(QFrame):
             return
         self._syncing = True
         self.slider.setValue(round(value * 10))
-        self.spin.setValue(value)
+        # Preserve uncommitted keyboard text during periodic backend refresh.
+        if not self.spin.hasFocus() and not self.spin.lineEdit().hasFocus():
+            self.spin.setValue(value)
         self._syncing = False
 
 

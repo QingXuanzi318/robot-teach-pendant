@@ -90,14 +90,11 @@ class MuJoCoView(QWidget):
         if not self.joints:
             self.joints=target.copy();self._request();return
         # Render interpolation never calls a controller or hardware transport.
-        changed=any(target.get(n)!=previous.get(n) for n in ('J2','J5','J6'))
-        for n,value in target.items():
-            if n not in ('J2','J5','J6'):
-                self.joints[n]=value
+        changed=any(target.get(n)!=previous.get(n) for n in target)
         if changed:
             self._animation.stop()
-            self._transition_start={n:self.joints[n] for n in ('J2','J5','J6')}
-            self._transition_end={n:target[n] for n in ('J2','J5','J6')}
+            self._transition_start={n:self.joints.get(n, value) for n,value in target.items()}
+            self._transition_end=target.copy()
             self._animation.start()
         self._request()
 

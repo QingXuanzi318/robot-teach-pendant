@@ -197,3 +197,21 @@ def test_discrete_axis_buttons_send_only_endpoints(app, fake):
         row.action_buttons[0].click()
         assert sent[-3:] == [(axis, row.spec['min']), (axis, row.spec['max']), (axis, row.spec['min'])]
     assert [b.text() for b in w.joint_panel.rows['J2'].action_buttons] == ['下降', '上升']
+
+
+@pytest.mark.parametrize('axis', ['J1', 'J3', 'J4'])
+def test_angle_keyboard_edit_survives_refresh(app, fake, axis):
+    from PySide6.QtTest import QTest
+    from PySide6.QtCore import Qt
+    w, bridge, controller = fake
+    row = w.joint_panel.rows[axis]
+    row.spin.setFocus()
+    app.processEvents()
+    row.spin.lineEdit().selectAll()
+    QTest.keyClicks(row.spin, '35')
+    # Backend still reports the old value while the user is typing.
+    for _ in range(5):
+        row.update_value(0)
+    assert row.spin.lineEdit().text().startswith('35')
+    QTest.keyClick(row.spin, Qt.Key.Key_Return)
+    wait(app, lambda: controller.get_state().axis_values[axis] == 35)
