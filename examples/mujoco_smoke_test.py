@@ -23,7 +23,7 @@ def main():
         raise RuntimeError('Timeout')
     try:
         done(c.connect());done(c.record_point('Home'))
-        done(c.set_all_axes(dict(J1=45,J2=70,J3=90,J4=45,J5=55,J6=55)))
+        done(c.set_all_axes(dict(J1=45,J2=70,J3=90,J4=45,J5=56,J6=56)))
         done(c.record_point('Raised'))
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/'program.json';done(c.save_program(p));done(c.load_program(p))

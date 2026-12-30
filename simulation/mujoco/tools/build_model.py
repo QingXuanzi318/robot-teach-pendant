@@ -60,6 +60,8 @@ def build():
     default=E.SubElement(root,'default');E.SubElement(default,'geom',contype='0',conaffinity='0',group='1')
     asset=E.SubElement(root,'asset')
     for i,src in enumerate(sources):E.SubElement(asset,'mesh',name=f'm{i}',file=f'{src.stem}.obj')
+    E.SubElement(asset,'mesh',name='extension',file='../../../teach_pendant/station/assets/wrist_extension.stl',
+                 scale='.001 .001 .001')
     world=E.SubElement(root,'worldbody')
     E.SubElement(world,'light',pos='0 -1 2',dir='0 0 -1')
     E.SubElement(world,'geom',type='plane',size='1.2 1.2 .01',rgba='.18 .22 .27 1')
@@ -73,7 +75,11 @@ def build():
     turn=body(world,'turn');E.SubElement(turn,'joint',name='J1',type='hinge',axis='0 0 1');geom(turn,1)
     lift=body(turn,'lift','-.017 0 .230');E.SubElement(lift,'joint',name='J2',type='slide',axis='0 0 1');geom(lift,2)
     for side,idx,origin in [('L',3,wrists[0]),('R',4,wrists[1])]:
-        wrist=body(lift,f'wrist_{side}',f'{(origin[0]+17)/1000} {origin[1]/1000} .013')
+        xy=f'{(origin[0]+17)/1000} {origin[1]/1000}'
+        # The fixed spacer starts at Z=295 mm. Wrist meshes retain their original local origin.
+        E.SubElement(lift,'geom',name=f'extension_{side}',type='mesh',mesh='extension',
+                     pos=f'{xy} .065',rgba='.36 .41 .47 1')
+        wrist=body(lift,f'wrist_{side}',f'{xy} -.077')
         E.SubElement(wrist,'joint',name=f'J{idx}',type='hinge',axis='0 0 1');geom(wrist,idx)
         mount=body(wrist,f'grip_{side}','0 0 -.038',euler=f'0 0 {math.pi/4}')
         E.SubElement(mount,'site',name=f'TCP_{side}',pos='0 0 -.050',size='.008',rgba='0 1 .4 1')

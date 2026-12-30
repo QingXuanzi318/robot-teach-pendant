@@ -81,7 +81,10 @@ def verify_pose(tree, axes, q):
     compare(axes[1], base * transl(-17, 0, 230))
     compare(tree['Crossbeam'], base * transl(-17, 0, 315 + q[1]))
     for i, (side, x) in enumerate(zip('LR', (-398.38481605, 363.17518395))):
-        wrist = base * transl(x, -0.60481605, 243 + q[1])
+        extension = tree[f'Extension_{side}']
+        require(extension.Parent() == tree['Crossbeam'], extension.Name())
+        compare(extension, base * transl(x, -0.60481605, 295 + q[1]))
+        wrist = base * transl(x, -0.60481605, 153 + q[1])
         compare(axes[2+i], wrist)
         tcp = wrist * rotz(math.radians(45 + q[2+i])) * transl(0, 0, -88)
         compare(tree[f'TCP_{side}'], tcp)
