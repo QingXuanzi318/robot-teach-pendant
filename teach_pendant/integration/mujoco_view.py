@@ -46,6 +46,8 @@ class RenderWorker(QThread):
                 camera.distance=1.5/settings['zoom']
                 camera.azimuth=settings['azimuth'];camera.elevation=settings['elevation']
                 renderer.update_scene(data,camera=camera)
+                # Some STEP faces have reversed winding. Keep both sides visible as the wrists turn.
+                renderer.scene.flags[mujoco.mjtRndFlag.mjRND_CULL_FACE]=0
                 rgb=renderer.render()
                 image=QImage(rgb.data,640,480,rgb.strides[0],QImage.Format.Format_RGB888).copy()
                 self.frame_ready.emit(image)

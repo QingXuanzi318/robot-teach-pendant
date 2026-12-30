@@ -1,4 +1,4 @@
-> **团队更新：主仿真路线已由 RoboDK 改为 MuJoCo。** RoboDK API 在当前环境受许可证限制；现使用项目内 MuJoCo Python 依赖和内嵌 3D 模型。A 的原 Station/STEP 完整保留，模型已转换为 MJCF + OBJ 并随仓库提供。
+> **团队主仿真使用 MuJoCo。** 内嵌 3D 模型和 RoboDK 工作站均已安装左右两个 90 mm 腕部加长件。推杆回零时，双爪夹持中心距底板底面 65 mm。
 
 ## 组员下载与启动（Windows / Python 3.11）
 
@@ -12,7 +12,7 @@ python -m venv .venv
 .\.venv\Scripts\python main.py --mode mujoco
 ```
 
-启动后示教器内直接显示 MuJoCo 3D，支持关节控制、点动、回零、示教保存加载与轨迹播放/暂停/继续/停止。无需安装 RoboDK、桌面 MuJoCo 2.0 或 CAD 转换工具。九份 OBJ、robot.xml 和 mapping.json 已纳入仓库，直接下载即可使用。
+启动后示教器内直接显示 MuJoCo 3D，支持关节控制、点动、回零、示教保存加载与轨迹播放/暂停/继续/停止。无需安装 RoboDK、桌面 MuJoCo 2.0 或 CAD 转换工具。九份 OBJ、[加长件 STL](teach_pendant/station/assets/wrist_extension.stl)、robot.xml 和 mapping.json 均随仓库提供。
 
 纯 Python 验证：`python -m examples.mujoco_smoke_test`。测试安装 `requirements-dev.txt` 后执行 `python -m pytest -q`。CAD 源模型变化后才需安装 `requirements-model-tools.txt` 并运行转换脚本，详见 [MuJoCo 说明](simulation/mujoco/README.md)。Ubuntu 使用 `.venv/bin/python`，本次实际验证平台为 Windows。
 

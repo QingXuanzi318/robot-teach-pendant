@@ -1,4 +1,4 @@
-"""从九组 STEP 重建工作站，保留原文件。"""
+"""从九组 STEP 和腕部加长件 STL 重建工作站。"""
 import json
 import math
 from pathlib import Path
@@ -86,9 +86,17 @@ def build(rdk, destination):
         beam = frame('Crossbeam', lift, transl(0, 0, 85))
         for side, (x, y) in WRISTS.items():
             left = side == 'L'
+            extension = rdk.AddFile(str(ROOT / 'assets' / 'wrist_extension.stl'), station)
+            if not extension.Valid() or extension.Type() != ITEM_TYPE_OBJECT:
+                raise RuntimeError('无法导入腕部加长件')
+            extension.setName(f'Extension_{side}')
+            extension.setParent(beam)
+            extension.setPose(transl(x + 17, y, -20))
+            extension.setColor(color('5c6978'))
+            # 原 STEP 仍按 Z=243 定义腕部几何，安装点随加长件下移 90 mm。
             wrist_pose = transl(x, y, 243)
             wrist = axis(3 if left else 4, MAKE_ROBOT_1R, beam,
-                         transl(x + 17, y, -72), wrist_pose,
+                         transl(x + 17, y, -162), wrist_pose,
                          (None, 3 if left else 4), f'Wrist_origin_{side}')
             jaw_mount = transl(0, 0, -38) * rotz(45 * DEG)
             jaw = axis(5 if left else 6, MAKE_ROBOT_GRIPPER, wrist,

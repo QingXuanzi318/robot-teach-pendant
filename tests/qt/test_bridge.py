@@ -127,7 +127,7 @@ def test_mujoco_ui_tcp_and_teaching(app,tmp_path):
         c.connect();w.show();wait(app,c.is_connected)
         wait(app,lambda:b.tcp['available'])
         b._refresh()
-        assert w.tcp_panel.inputs['Z'].value()==155
+        assert w.tcp_panel.inputs['Z'].value()==65
         assert 'MuJoCo' in w.source_label.text()
         b.record_point('Home');wait(app,lambda:len(b.points)==1)
         assert w.teach_panel.isEnabled()

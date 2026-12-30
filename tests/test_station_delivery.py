@@ -17,6 +17,7 @@ def test_station_manifest_and_asset_contract():
     Draft202012Validator(schema).validate(manifest.data)
     assert (PATH.parent/manifest.data['station']['file']).is_file()
     assert len(list((PATH.parent/'assets').glob('*.step')))==9
+    assert (PATH.parent/'assets'/'wrist_extension.stl').is_file()
     for config in manifest.axes.values():
         assert config.control_config['mode']=='mechanism_joint'
         assert config.control_config['joint_index']==0
